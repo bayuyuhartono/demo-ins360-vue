@@ -2,33 +2,34 @@
 import logo from '../../assets/instalogo.svg'
 import { needsAction } from '../data/orders'
 import { pendingQC } from '../data/penerimaan'
+import { t } from '../i18n'
 
 defineProps<{ active: string }>()
 const emit = defineEmits<{ (e: 'navigate', item: string): void }>()
 
 const menu = [
   {
-    section: 'Utama',
+    section: 'navsec.main',
     items: [
-      { name: 'Dashboard', icon: 'M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z' },
-      { name: 'Pesanan', icon: 'M7 4h10l3 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9l3-5Zm.6 2L6 8.5h12L16.4 6H7.6ZM9 12a3 3 0 0 0 6 0h-2a1 1 0 0 1-2 0H9Z' },
-      { name: 'Penerimaan', icon: 'M13 3v8.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4L11 11.6V3h2ZM4 15h2v4h12v-4h2v6H4v-6Z' },
-      { name: 'Produk', icon: 'M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.2 6.5 3.2L12 10.7 5.5 7.4 12 4.2ZM5 9.1l6 3v6.9l-6-3V9.1Zm8 9.9v-6.9l6-3V16l-6 3Z' },
-      { name: 'Inventori', icon: 'M4 4h16v4H4V4Zm0 6h16v4H4v-4Zm0 6h16v4H4v-4Z' },
+      { key: 'dashboard', icon: 'M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z' },
+      { key: 'orders', icon: 'M7 4h10l3 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9l3-5Zm.6 2L6 8.5h12L16.4 6H7.6ZM9 12a3 3 0 0 0 6 0h-2a1 1 0 0 1-2 0H9Z' },
+      { key: 'receiving', icon: 'M13 3v8.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4L11 11.6V3h2ZM4 15h2v4h12v-4h2v6H4v-6Z' },
+      { key: 'products', icon: 'M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.2 6.5 3.2L12 10.7 5.5 7.4 12 4.2ZM5 9.1l6 3v6.9l-6-3V9.1Zm8 9.9v-6.9l6-3V16l-6 3Z' },
+      { key: 'inventory', icon: 'M4 4h16v4H4V4Zm0 6h16v4H4v-4Zm0 6h16v4H4v-4Z' },
     ],
   },
   {
-    section: 'Analitik',
+    section: 'navsec.analytics',
     items: [
-      { name: 'Laporan', icon: 'M5 21V9h3v12H5Zm5.5 0V3h3v18h-3ZM16 21v-8h3v8h-3Z' },
-      { name: 'Pelanggan', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z' },
+      { key: 'reports', icon: 'M5 21V9h3v12H5Zm5.5 0V3h3v18h-3ZM16 21v-8h3v8h-3Z' },
+      { key: 'customers', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z' },
     ],
   },
   {
-    section: 'Lainnya',
+    section: 'navsec.other',
     items: [
-      { name: 'Integrasi', icon: 'M10 3H4a1 1 0 0 0-1 1v6h2V5h5V3Zm4 0h6a1 1 0 0 1 1 1v6h-2V5h-5V3ZM3 14v6a1 1 0 0 0 1 1h6v-2H5v-5H3Zm18 0v6a1 1 0 0 1-1 1h-6v-2h5v-5h2Z' },
-      { name: 'Pengaturan', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 4a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2-1.2L16 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5A7 7 0 0 0 7.1 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2 1.2L12 21h4l.4-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5c.07-.4.1-.8.1-1.2Z' },
+      { key: 'integrations', icon: 'M10 3H4a1 1 0 0 0-1 1v6h2V5h5V3Zm4 0h6a1 1 0 0 1 1 1v6h-2V5h-5V3ZM3 14v6a1 1 0 0 0 1 1h6v-2H5v-5H3Zm18 0v6a1 1 0 0 1-1 1h-6v-2h5v-5h2Z' },
+      { key: 'settings', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 4a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2-1.2L16 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5A7 7 0 0 0 7.1 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2 1.2L12 21h4l.4-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5c.07-.4.1-.8.1-1.2Z' },
     ],
   },
 ]
@@ -42,20 +43,20 @@ const menu = [
 
     <nav>
       <div v-for="group in menu" :key="group.section" class="group">
-        <p class="section">{{ group.section }}</p>
+        <p class="section">{{ t(group.section) }}</p>
         <button
           v-for="item in group.items"
-          :key="item.name"
+          :key="item.key"
           class="item"
-          :class="{ active: item.name === active }"
-          @click="emit('navigate', item.name)"
+          :class="{ active: item.key === active }"
+          @click="emit('navigate', item.key)"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path :d="item.icon" fill="currentColor" />
           </svg>
-          <span>{{ item.name }}</span>
-          <span v-if="item.name === 'Pesanan'" class="badge">{{ needsAction }}</span>
-          <span v-if="item.name === 'Penerimaan'" class="badge">{{ pendingQC }}</span>
+          <span>{{ t('nav.' + item.key) }}</span>
+          <span v-if="item.key === 'orders'" class="badge">{{ needsAction }}</span>
+          <span v-if="item.key === 'receiving'" class="badge">{{ pendingQC }}</span>
         </button>
       </div>
     </nav>

@@ -2,11 +2,12 @@
 import { computed, ref } from 'vue'
 import { dailyRevenue } from '../data/laporan'
 import { formatRupiah, formatCompactRupiah } from '../data/orders'
+import { t, fmtN, locale } from '../i18n'
 
 const ranges = [
-  { label: '7 hari', days: 7 },
-  { label: '14 hari', days: 14 },
-  { label: '30 hari', days: 30 },
+  { label: 'range.7d', days: 7 },
+  { label: 'range.14d', days: 14 },
+  { label: 'range.30d', days: 30 },
 ]
 const range = ref(30)
 
@@ -94,23 +95,28 @@ const tooltipStyle = computed(() => {
 })
 
 const endPoint = computed(() => points.value[points.value.length - 1])
+
+function axisLabel(tick: number) {
+  if (tick === 0) return '0'
+  return `${fmtN(tick / JT)}${locale.value === 'id' ? ' jt' : 'M'}`
+}
 </script>
 
 <template>
   <div class="card chart-card">
     <div class="head">
       <div>
-        <h3>Tren Omzet</h3>
-        <p class="sub">Omzet penjualan per hari, semua channel</p>
+        <h3>{{ t('chart.revenueTitle') }}</h3>
+        <p class="sub">{{ t('chart.revenueSub') }}</p>
       </div>
-      <div class="range" role="group" aria-label="Rentang waktu">
+      <div class="range" role="group">
         <button
           v-for="r in ranges"
           :key="r.days"
           :class="{ on: range === r.days }"
           @click="range = r.days"
         >
-          {{ r.label }}
+          {{ t(r.label) }}
         </button>
       </div>
     </div>
@@ -122,10 +128,10 @@ const endPoint = computed(() => points.value[points.value.length - 1])
         @mousemove="onMove"
         @mouseleave="hover = null"
       >
-        <g v-for="t in yTicks" :key="t">
-          <line :x1="PAD.left" :x2="W - PAD.right" :y1="yFor(t)" :y2="yFor(t)" stroke="var(--line)" stroke-width="1" />
-          <text :x="PAD.left - 8" :y="yFor(t) + 4" text-anchor="end" class="tick">
-            {{ t === 0 ? '0' : `${t / JT} jt` }}
+        <g v-for="tick in yTicks" :key="tick">
+          <line :x1="PAD.left" :x2="W - PAD.right" :y1="yFor(tick)" :y2="yFor(tick)" stroke="var(--line)" stroke-width="1" />
+          <text :x="PAD.left - 8" :y="yFor(tick) + 4" text-anchor="end" class="tick">
+            {{ axisLabel(tick) }}
           </text>
         </g>
 

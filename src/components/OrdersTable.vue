@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { orders, channelInitials, formatRupiah, type OrderStatus } from '../data/orders'
+import { t } from '../i18n'
 
 const emit = defineEmits<{ (e: 'view-all'): void }>()
 
@@ -49,12 +50,12 @@ function count(s: 'Semua' | OrderStatus) {
   <div class="card table-card">
     <div class="head">
       <div>
-        <h3>Pesanan Terbaru</h3>
-        <p class="sub">Semua channel, diurutkan dari yang terbaru</p>
+        <h3>{{ t('recent.title') }}</h3>
+        <p class="sub">{{ t('recent.sub') }}</p>
       </div>
       <div class="actions">
-        <input v-model="query" type="search" placeholder="Cari no. pesanan / pelanggan…" />
-        <button class="view-all" @click="emit('view-all')">Lihat Semua →</button>
+        <input v-model="query" type="search" :placeholder="t('recent.search')" />
+        <button class="view-all" @click="emit('view-all')">{{ t('recent.viewAll') }}</button>
       </div>
     </div>
 
@@ -67,7 +68,7 @@ function count(s: 'Semua' | OrderStatus) {
         :class="{ on: active === s }"
         @click="active = s"
       >
-        {{ s }} <span class="count">{{ count(s) }}</span>
+        {{ s === 'Semua' ? t('common.all') : t('status.' + s) }} <span class="count">{{ count(s) }}</span>
       </button>
     </div>
 
@@ -75,14 +76,14 @@ function count(s: 'Semua' | OrderStatus) {
       <table>
         <thead>
           <tr>
-            <th>No. Pesanan</th>
-            <th>Channel</th>
-            <th>Pelanggan</th>
-            <th class="num">Item</th>
-            <th class="num">Total</th>
-            <th>Kurir</th>
-            <th>Status</th>
-            <th>Tanggal</th>
+            <th>{{ t('th.orderNo') }}</th>
+            <th>{{ t('th.channel') }}</th>
+            <th>{{ t('th.customer') }}</th>
+            <th class="num">{{ t('th.items') }}</th>
+            <th class="num">{{ t('th.total') }}</th>
+            <th>{{ t('th.courier') }}</th>
+            <th>{{ t('th.status') }}</th>
+            <th>{{ t('th.date') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -102,12 +103,12 @@ function count(s: 'Semua' | OrderStatus) {
             <td class="num total">{{ formatRupiah(o.total) }}</td>
             <td>{{ o.courier }}</td>
             <td>
-              <span class="pill" :class="statusClass[o.status]">{{ o.status }}</span>
+              <span class="pill" :class="statusClass[o.status]">{{ t('status.' + o.status) }}</span>
             </td>
             <td class="date">{{ o.date }}</td>
           </tr>
           <tr v-if="filtered.length === 0">
-            <td colspan="8" class="empty">Tidak ada pesanan yang cocok.</td>
+            <td colspan="8" class="empty">{{ t('common.noMatch') }}</td>
           </tr>
         </tbody>
       </table>

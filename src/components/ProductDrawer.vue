@@ -3,13 +3,13 @@ import { computed } from 'vue'
 import { channelInitials, formatRupiah, type Channel } from '../data/orders'
 import {
   stockState,
-  warehouseNames,
   available,
   type Product,
   type ProductStatus,
   type StockState,
   type WarehouseKey,
 } from '../data/products'
+import { t } from '../i18n'
 
 const props = defineProps<{ product: Product | null }>()
 
@@ -18,7 +18,6 @@ const warehouseRows = computed(() => {
   if (!p) return []
   return (Object.keys(p.warehouses) as WarehouseKey[]).map((key) => ({
     key,
-    name: warehouseNames[key],
     ...p.warehouses[key]!,
   }))
 })
@@ -56,53 +55,55 @@ const allChannels: Channel[] = [
             <div class="thumb" aria-hidden="true">{{ product.thumb }}</div>
             <div class="title">
               <p class="name">{{ product.name }}</p>
-              <p class="sku">{{ product.sku }} · {{ product.category }}</p>
+              <p class="sku">{{ product.sku }} · {{ t('cat.' + product.category) }}</p>
             </div>
-            <button class="close" aria-label="Tutup" @click="emit('close')">✕</button>
+            <button class="close" aria-label="Close" @click="emit('close')">✕</button>
           </header>
 
           <div class="body">
             <section class="two-col">
               <div>
-                <h4>Harga Jual</h4>
+                <h4>{{ t('pd.price') }}</h4>
                 <p class="price">{{ formatRupiah(product.price) }}</p>
               </div>
               <div>
-                <h4>Status</h4>
-                <span class="pill" :class="statusClass[product.status]">{{ product.status }}</span>
+                <h4>{{ t('pd.status') }}</h4>
+                <span class="pill" :class="statusClass[product.status]">{{ t('pstatus.' + product.status) }}</span>
               </div>
             </section>
 
             <section>
-              <h4>Stok per Gudang</h4>
+              <h4>{{ t('pd.stockPerWh') }}</h4>
               <div v-for="row in warehouseRows" :key="row.key" class="wh-row">
-                <p class="strong">{{ row.name }}</p>
-                <p class="muted">{{ row.key === 'rej' ? 'Non-jual' : `Dialokasi ${row.allocated}` }}</p>
+                <p class="strong">{{ t('wh.' + row.key) }}</p>
+                <p class="muted">{{ row.key === 'rej' ? t('pd.nonSale') : t('pd.allocated', { n: row.allocated }) }}</p>
                 <p class="wh-stock" :class="{ rej: row.key === 'rej' }">{{ row.stock }}</p>
               </div>
               <div class="wh-row total">
-                <p class="strong">Tersedia untuk dijual</p>
-                <span class="pill" :class="stockClass[stockState(product)]">{{ stockState(product) }}</span>
+                <p class="strong">{{ t('pd.sellable') }}</p>
+                <span class="pill" :class="stockClass[stockState(product)]">{{ t('sstate.' + stockState(product)) }}</span>
                 <p class="wh-stock">{{ available(product) }}</p>
               </div>
             </section>
 
             <section>
-              <h4>Listing Channel</h4>
+              <h4>{{ t('pd.listing') }}</h4>
               <div v-for="c in allChannels" :key="c" class="listing">
                 <span class="chip" aria-hidden="true">{{ channelInitials[c] }}</span>
                 <p class="strong">{{ c }}</p>
-                <span v-if="product.channels.includes(c)" class="pill good">Tersinkron</span>
-                <span v-else class="pill muted-pill">Belum listing</span>
+                <span v-if="product.channels.includes(c)" class="pill good">{{ t('pd.synced') }}</span>
+                <span v-else class="pill muted-pill">{{ t('products.notListed') }}</span>
               </div>
             </section>
           </div>
 
           <footer>
-            <button class="ghost" @click="emit('action', `Stok ${product.sku} disesuaikan`)">
-              Sesuaikan Stok
+            <button class="ghost" @click="emit('action', t('pd.msgAdjust', { sku: product.sku }))">
+              {{ t('pd.adjust') }}
             </button>
-            <button class="cta" @click="emit('action', `${product.name} disimpan`)">Edit Produk</button>
+            <button class="cta" @click="emit('action', t('pd.msgSaved', { name: product.name }))">
+              {{ t('pd.edit') }}
+            </button>
           </footer>
         </aside>
       </div>

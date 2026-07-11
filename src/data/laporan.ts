@@ -53,11 +53,11 @@ export interface TopProduct {
  * matches the dashboard's "Pesanan hari ini".
  */
 export const fulfillmentToday: { stage: string; value: number }[] = [
-  { stage: 'Pesanan masuk', value: 248 },
-  { stage: 'Resi dicetak', value: 236 },
-  { stage: 'Barang diambil (picking)', value: 231 },
-  { stage: 'Dikemas & scan IMEI', value: 227 },
-  { stage: 'Diserahkan ke kurir', value: 219 },
+  { stage: 'funnel.intake', value: 248 },
+  { stage: 'funnel.printed', value: 236 },
+  { stage: 'funnel.picked', value: 231 },
+  { stage: 'funnel.packed', value: 227 },
+  { stage: 'funnel.handed', value: 219 },
 ]
 
 /** Team Packing verification by Resi + IMEI in Engine 360, today. */

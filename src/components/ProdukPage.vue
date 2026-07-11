@@ -11,6 +11,7 @@ import {
   type StockState,
 } from '../data/products'
 import ProductDrawer from './ProductDrawer.vue'
+import { t } from '../i18n'
 
 const statuses: Array<'Semua' | ProductStatus> = ['Semua', 'Aktif', 'Nonaktif', 'Draf']
 
@@ -71,13 +72,15 @@ function onDrawerAction(message: string) {
 <template>
   <div class="page">
     <div class="card toolbar">
-      <input v-model="query" type="search" placeholder="Cari nama produk atau SKU…" />
+      <input v-model="query" type="search" :placeholder="t('products.search')" />
       <select v-model="category" aria-label="Filter kategori">
-        <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+        <option v-for="c in categories" :key="c" :value="c">
+          {{ c === 'Semua Kategori' ? t('products.allCategories') : t('cat.' + c) }}
+        </option>
       </select>
       <div class="spacer"></div>
-      <button class="ghost" @click="showToast('Katalog produk diekspor')">Ekspor</button>
-      <button class="cta" @click="showToast('Form tambah produk (demo)')">+ Tambah Produk</button>
+      <button class="ghost" @click="showToast(t('products.toastExport'))">{{ t('common.export') }}</button>
+      <button class="cta" @click="showToast(t('products.toastAdd'))">{{ t('products.add') }}</button>
     </div>
 
     <div class="card table-card">
@@ -90,7 +93,7 @@ function onDrawerAction(message: string) {
           :class="{ on: activeStatus === s }"
           @click="activeStatus = s"
         >
-          {{ s }} <span class="count">{{ count(s) }}</span>
+          {{ s === 'Semua' ? t('common.all') : t('pstatus.' + s) }} <span class="count">{{ count(s) }}</span>
         </button>
       </div>
 
@@ -98,12 +101,12 @@ function onDrawerAction(message: string) {
         <table>
           <thead>
             <tr>
-              <th>Produk</th>
-              <th>Kategori</th>
-              <th class="num">Harga</th>
-              <th class="num">Stok</th>
-              <th>Channel</th>
-              <th>Status</th>
+              <th>{{ t('th.product') }}</th>
+              <th>{{ t('th.category') }}</th>
+              <th class="num">{{ t('th.price') }}</th>
+              <th class="num">{{ t('th.stock') }}</th>
+              <th>{{ t('th.channel') }}</th>
+              <th>{{ t('th.status') }}</th>
               <th></th>
             </tr>
           </thead>
@@ -118,12 +121,12 @@ function onDrawerAction(message: string) {
                   </span>
                 </span>
               </td>
-              <td>{{ p.category }}</td>
+              <td>{{ t('cat.' + p.category) }}</td>
               <td class="num price">{{ formatRupiah(p.price) }}</td>
               <td class="num">
                 <span class="stock" :class="stockClass[stockState(p)]">{{ totalStock(p) }}</span>
                 <small v-if="stockState(p) !== 'Aman'" class="stock-note" :class="stockClass[stockState(p)]">
-                  {{ stockState(p) }}
+                  {{ t('sstate.' + stockState(p)) }}
                 </small>
               </td>
               <td>
@@ -133,15 +136,15 @@ function onDrawerAction(message: string) {
                   </span>
                   <small v-if="p.channels.length > 4">+{{ p.channels.length - 4 }}</small>
                 </span>
-                <small v-else class="none">Belum listing</small>
+                <small v-else class="none">{{ t('products.notListed') }}</small>
               </td>
               <td>
-                <span class="pill" :class="statusClass[p.status]">{{ p.status }}</span>
+                <span class="pill" :class="statusClass[p.status]">{{ t('pstatus.' + p.status) }}</span>
               </td>
               <td class="chevron" aria-hidden="true">›</td>
             </tr>
             <tr v-if="filtered.length === 0">
-              <td colspan="7" class="empty">Tidak ada produk yang cocok.</td>
+              <td colspan="7" class="empty">{{ t('common.noMatch') }}</td>
             </tr>
           </tbody>
         </table>

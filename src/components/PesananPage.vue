@@ -9,6 +9,7 @@ import {
   type OrderStatus,
 } from '../data/orders'
 import OrderDrawer from './OrderDrawer.vue'
+import { t, fmtN } from '../i18n'
 
 const statuses: Array<'Semua' | OrderStatus> = [
   'Semua',
@@ -103,7 +104,7 @@ function showToast(message: string) {
 }
 
 function bulk(action: string) {
-  showToast(`${selected.value.size} pesanan: ${action}`)
+  showToast(`${selected.value.size} ${t('unit.orders')}: ${action}`)
   selected.value = new Set()
 }
 
@@ -116,19 +117,21 @@ function onDrawerAction(message: string) {
 <template>
   <div class="page">
     <div class="card toolbar">
-      <input v-model="query" type="search" placeholder="Cari no. pesanan, pelanggan, resi, atau produk…" />
+      <input v-model="query" type="search" :placeholder="t('orders.search')" />
       <select v-model="channel" aria-label="Filter channel">
-        <option v-for="c in channels" :key="c" :value="c">{{ c }}</option>
+        <option v-for="c in channels" :key="c" :value="c">
+          {{ c === 'Semua Channel' ? t('orders.allChannels') : c }}
+        </option>
       </select>
-      <select aria-label="Rentang tanggal">
-        <option>30 hari terakhir</option>
-        <option>7 hari terakhir</option>
-        <option>Hari ini</option>
-        <option>Semua waktu</option>
+      <select>
+        <option>{{ t('common.last30') }}</option>
+        <option>{{ t('common.last7') }}</option>
+        <option>{{ t('common.today') }}</option>
+        <option>{{ t('common.allTime') }}</option>
       </select>
       <div class="spacer"></div>
-      <button class="ghost">Ekspor</button>
-      <button class="cta">+ Pesanan Manual</button>
+      <button class="ghost">{{ t('common.export') }}</button>
+      <button class="cta">{{ t('orders.manual') }}</button>
     </div>
 
     <div class="card table-card">
@@ -141,16 +144,16 @@ function onDrawerAction(message: string) {
           :class="{ on: activeStatus === s }"
           @click="activeStatus = s"
         >
-          {{ s }} <span class="count">{{ count(s) }}</span>
+          {{ s === 'Semua' ? t('common.all') : t('status.' + s) }} <span class="count">{{ count(s) }}</span>
         </button>
       </div>
 
       <div v-if="selected.size > 0" class="bulk">
-        <p><strong>{{ selected.size }}</strong> pesanan dipilih</p>
-        <button @click="bulk('diproses')">Proses</button>
-        <button @click="bulk('label dicetak')">Cetak Label</button>
-        <button @click="bulk('pickup diminta')">Request Pickup</button>
-        <button class="link" @click="selected = new Set()">Batal</button>
+        <p><strong>{{ selected.size }}</strong> {{ t('bulk.selectedSuffix') }}</p>
+        <button @click="bulk(t('toast.processed'))">{{ t('bulk.process') }}</button>
+        <button @click="bulk(t('toast.labelsPrinted'))">{{ t('bulk.printLabel') }}</button>
+        <button @click="bulk(t('toast.pickupRequested'))">{{ t('bulk.pickup') }}</button>
+        <button class="link" @click="selected = new Set()">{{ t('common.cancel') }}</button>
       </div>
 
       <div class="scroll">
@@ -160,13 +163,13 @@ function onDrawerAction(message: string) {
               <th class="check">
                 <input type="checkbox" :checked="allChecked" aria-label="Pilih semua" @change="toggleAll" />
               </th>
-              <th>No. Pesanan</th>
-              <th>Channel</th>
-              <th>Pelanggan</th>
-              <th>Produk</th>
-              <th class="num">Total</th>
-              <th>Kurir</th>
-              <th>Status</th>
+              <th>{{ t('th.orderNo') }}</th>
+              <th>{{ t('th.channel') }}</th>
+              <th>{{ t('th.customer') }}</th>
+              <th>{{ t('th.product') }}</th>
+              <th class="num">{{ t('th.total') }}</th>
+              <th>{{ t('th.courier') }}</th>
+              <th>{{ t('th.status') }}</th>
               <th></th>
             </tr>
           </thead>
@@ -198,9 +201,9 @@ function onDrawerAction(message: string) {
               <td>
                 <p class="product">{{ o.products[0].name }}</p>
                 <p v-if="o.products.length > 1" class="sub-line">
-                  +{{ o.products.length - 1 }} produk lainnya · {{ o.items }} item
+                  {{ t('orders.moreProducts', { n: o.products.length - 1 }) }} · {{ o.items }} {{ t('unit.items') }}
                 </p>
-                <p v-else class="sub-line">{{ o.items }} item</p>
+                <p v-else class="sub-line">{{ o.items }} {{ t('unit.items') }}</p>
               </td>
               <td class="num total">{{ formatRupiah(o.total) }}</td>
               <td>
@@ -208,12 +211,12 @@ function onDrawerAction(message: string) {
                 <p class="sub-line">{{ o.awb ?? '—' }}</p>
               </td>
               <td>
-                <span class="pill" :class="statusClass[o.status]">{{ o.status }}</span>
+                <span class="pill" :class="statusClass[o.status]">{{ t('status.' + o.status) }}</span>
               </td>
               <td class="chevron" aria-hidden="true">›</td>
             </tr>
             <tr v-if="paged.length === 0">
-              <td colspan="9" class="empty">Tidak ada pesanan yang cocok.</td>
+              <td colspan="9" class="empty">{{ t('common.noMatch') }}</td>
             </tr>
           </tbody>
         </table>
@@ -221,10 +224,11 @@ function onDrawerAction(message: string) {
 
       <div class="pager">
         <p>
-          Menampilkan {{ filtered.length === 0 ? 0 : (page - 1) * perPage + 1 }}–{{
-            Math.min(page * perPage, filtered.length)
-          }}
-          dari {{ filtered.length }} pesanan
+          {{ t('orders.showing', {
+            from: filtered.length === 0 ? 0 : (page - 1) * perPage + 1,
+            to: Math.min(page * perPage, filtered.length),
+            total: fmtN(filtered.length),
+          }) }}
         </p>
         <div class="pages">
           <button :disabled="page === 1" @click="page--">‹</button>

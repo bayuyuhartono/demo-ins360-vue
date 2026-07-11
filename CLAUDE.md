@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A **client-pitch demo** of an omnichannel order dashboard (Jubelio-style) for an Insta360 distributor. Everything runs on hardcoded dummy data — there is no backend, no API, no router. It models the client's "Engine 360" flow: orders come in from marketplaces (Shopee, Tokopedia, TikTok Shop), Webstore, and offline/B2B channels (Sales, Konsinyasi, Authorized Dealer via Purchase Orders); the warehouse fulfills by Resi + IMEI. All UI copy is in Indonesian.
+A **client-pitch demo** of an omnichannel order dashboard (Jubelio-style) for an Insta360 distributor. Everything runs on hardcoded dummy data — there is no backend, no API, no router. It models the client's "Engine 360" flow: orders come in from marketplaces (Shopee, Tokopedia, TikTok Shop), Webstore, and offline/B2B channels (Sales, Konsinyasi, Authorized Dealer via Purchase Orders); the warehouse fulfills by Resi + IMEI.
+
+**Localization:** UI copy is bilingual via the hand-rolled `src/i18n.ts` (no vue-i18n) — English default, Bahasa Indonesia via the EN|ID toggle in the topbar (persisted to localStorage as `demo-locale`). Never hardcode visible strings in components: add a key to both the `en` and `id` dictionaries (they're parity-checked by type) and call `t('key')` / `t('key', { params })`. Data values stay canonical Indonesian (`'Siap Kirim'`, `'Aman'`, `'Menunggu QC'`) and are translated at display time via namespaced keys (`status.*`, `sstate.*`, `pstatus.*`, `dostatus.*`, `cat.*`, `ctype.*`, `wh.*`, `funnel.*`, `reason.*`). Numbers use `fmtN()` and currency `formatRupiah`/`formatCompactRupiah` (both locale-aware: `Rp42,7 jt` id / `Rp42.7M` en). Navigation uses stable keys (`dashboard`, `orders`, `receiving`, …), not display names.
 
 ## Commands
 

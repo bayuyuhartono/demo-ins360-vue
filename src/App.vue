@@ -10,19 +10,13 @@ import PenerimaanPage from './components/PenerimaanPage.vue'
 import ProdukPage from './components/ProdukPage.vue'
 import InventoriPage from './components/InventoriPage.vue'
 import LaporanPage from './components/LaporanPage.vue'
-import { dailyOrders, needsAction } from './data/orders'
+import { dailyOrders, needsAction, formatCompactRupiah } from './data/orders'
+import { t, locale, fmtN } from './i18n'
 
-const active = ref('Dashboard')
+const active = ref('dashboard')
 const trend = dailyOrders.slice(-12).map((d) => d.value)
 
-const subtitles: Record<string, string> = {
-  Dashboard: 'Ringkasan pesanan dari semua channel penjualan',
-  Pesanan: 'Kelola dan proses pesanan dari semua channel di satu tempat',
-  Penerimaan: 'Barang masuk dari importir — DO, QC Engine, dan registrasi IMEI',
-  Produk: 'Katalog produk dan status listing di setiap channel',
-  Inventori: 'Pantau stok di semua gudang, alokasi, dan peringatan stok menipis',
-  Laporan: 'Analisis penjualan, produk terlaris, dan performa setiap channel',
-}
+const builtPages = new Set(['dashboard', 'orders', 'receiving', 'products', 'inventory', 'reports'])
 </script>
 
 <template>
@@ -32,24 +26,28 @@ const subtitles: Record<string, string> = {
     <main>
       <header class="topbar">
         <div>
-          <h1>{{ active === 'Dashboard' ? 'Order Dashboard' : active }}</h1>
-          <p class="crumb">{{ subtitles[active] ?? 'Fitur dalam pengembangan' }}</p>
+          <h1>{{ active === 'dashboard' ? t('title.dashboard') : t('nav.' + active) }}</h1>
+          <p class="crumb">{{ builtPages.has(active) ? t('subtitle.' + active) : t('subtitle.wip') }}</p>
         </div>
         <div class="top-actions">
+          <div class="lang" role="group" aria-label="Language">
+            <button :class="{ on: locale === 'en' }" @click="locale = 'en'">EN</button>
+            <button :class="{ on: locale === 'id' }" @click="locale = 'id'">ID</button>
+          </div>
           <span class="sync">
             <span class="dot" aria-hidden="true"></span>
-            Sinkron terakhir: 2 menit lalu
+            {{ t('topbar.lastSync') }}
           </span>
-          <button class="cta">Sinkronkan Sekarang</button>
+          <button class="cta">{{ t('topbar.syncNow') }}</button>
         </div>
       </header>
 
-      <template v-if="active === 'Dashboard'">
+      <template v-if="active === 'dashboard'">
         <section class="stats">
-          <StatCard label="Pesanan hari ini" value="248" :delta="5.1" :trend="trend" />
-          <StatCard label="Omzet hari ini" value="Rp42,7 jt" :delta="8.4" :trend="trend" />
-          <StatCard label="Perlu diproses" :value="String(needsAction)" :delta="-12" delta-label="vs kemarin" up-is-bad />
-          <StatCard label="Hampir telat kirim" value="3" :delta="2" delta-label="vs kemarin" up-is-bad />
+          <StatCard :label="t('stat.ordersToday')" :value="fmtN(248)" :delta="5.1" :trend="trend" />
+          <StatCard :label="t('stat.revenueToday')" :value="formatCompactRupiah(42_700_000)" :delta="8.4" :trend="trend" />
+          <StatCard :label="t('stat.needsAction')" :value="String(needsAction)" :delta="-12" up-is-bad />
+          <StatCard :label="t('stat.almostLate')" value="3" :delta="2" up-is-bad />
         </section>
 
         <section class="charts">
@@ -57,22 +55,22 @@ const subtitles: Record<string, string> = {
           <ChannelBars />
         </section>
 
-        <OrdersTable @view-all="active = 'Pesanan'" />
+        <OrdersTable @view-all="active = 'orders'" />
       </template>
 
-      <PesananPage v-else-if="active === 'Pesanan'" />
+      <PesananPage v-else-if="active === 'orders'" />
 
-      <PenerimaanPage v-else-if="active === 'Penerimaan'" />
+      <PenerimaanPage v-else-if="active === 'receiving'" />
 
-      <ProdukPage v-else-if="active === 'Produk'" />
+      <ProdukPage v-else-if="active === 'products'" />
 
-      <InventoriPage v-else-if="active === 'Inventori'" />
+      <InventoriPage v-else-if="active === 'inventory'" />
 
-      <LaporanPage v-else-if="active === 'Laporan'" />
+      <LaporanPage v-else-if="active === 'reports'" />
 
       <div v-else class="card placeholder">
-        <p class="ph-title">{{ active }}</p>
-        <p class="ph-sub">Fitur ini akan tersedia di fase berikutnya.</p>
+        <p class="ph-title">{{ t('nav.' + active) }}</p>
+        <p class="ph-sub">{{ t('wip.body') }}</p>
       </div>
     </main>
   </div>
@@ -116,6 +114,30 @@ h1 {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.lang {
+  display: flex;
+  gap: 2px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.lang button {
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-3);
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+
+.lang button.on {
+  background: var(--ink);
+  color: #fff;
 }
 
 .sync {

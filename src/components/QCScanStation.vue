@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { lineTotals, type DeliveryOrder, type DOLine, type DOStatus } from '../data/penerimaan'
+import { t } from '../i18n'
 
 const props = defineProps<{ order: DeliveryOrder }>()
 const emit = defineEmits<{ (e: 'back'): void }>()
@@ -11,12 +12,18 @@ const statusClass: Record<DOStatus, string> = {
   Selesai: 'good',
 }
 
-const rejectReasons = ['Segel rusak', 'Unit tidak menyala', 'Lensa tergores', 'Kelengkapan kurang']
+const rejectReasons = [
+  'reason.sealBroken',
+  'reason.wontTurnOn',
+  'reason.scratchedLens',
+  'reason.incomplete',
+]
 
 interface ScanEntry {
   imei: string
   product: string
   ok: boolean
+  /** i18n key so the log stays translated after a locale switch. */
   reason?: string
   time: string
 }
@@ -119,7 +126,7 @@ function scanBatch() {
 
 function printSticker() {
   props.order.boxStickers++
-  stickerNote.value = `Box sticker #${props.order.boxStickers} dicetak — grup IMEI terbaru`
+  stickerNote.value = t('qc.stickerNote', { n: props.order.boxStickers })
   clearTimeout(stickerTimer)
   stickerTimer = setTimeout(() => (stickerNote.value = ''), 2600)
 }
@@ -128,18 +135,18 @@ function printSticker() {
 <template>
   <div class="station">
     <div class="card head">
-      <button class="ghost" @click="emit('back')">← Kembali</button>
+      <button class="ghost" @click="emit('back')">{{ t('qc.back') }}</button>
       <div class="head-info">
-        <h3>QC Engine — Scan Produk</h3>
+        <h3>{{ t('qc.title') }}</h3>
         <p class="sub">{{ order.id }} · {{ order.doNumber }} · Container {{ order.container }}</p>
       </div>
-      <span class="pill" :class="statusClass[order.status]">{{ order.status }}</span>
+      <span class="pill" :class="statusClass[order.status]">{{ t('dostatus.' + order.status) }}</span>
     </div>
 
     <div class="grid">
       <!-- Product lines -->
       <div class="card lines">
-        <h4>Isi Delivery Order</h4>
+        <h4>{{ t('qc.contents') }}</h4>
         <button
           v-for="(l, i) in order.lines"
           :key="l.sku"
@@ -155,15 +162,15 @@ function printSticker() {
             <div class="bar" :style="{ width: (l.scanned / l.expected) * 100 + '%' }"></div>
           </div>
           <p class="l-sub">
-            <span class="ok">{{ l.passed }} lolos</span>
-            <span v-if="l.rejected" class="bad"> · {{ l.rejected }} reject</span>
-            <span v-if="l.scanned >= l.expected" class="done-mark"> · ✓ selesai</span>
+            <span class="ok">{{ t('dod.passed', { n: l.passed }) }}</span>
+            <span v-if="l.rejected" class="bad"> · {{ t('dod.rejectedN', { n: l.rejected }) }}</span>
+            <span v-if="l.scanned >= l.expected" class="done-mark"> · {{ t('qc.lineDone') }}</span>
           </p>
         </button>
 
         <div class="sticker">
-          <p>{{ order.boxStickers }} box sticker dicetak</p>
-          <button class="ghost small" @click="printSticker">Cetak Box Sticker</button>
+          <p>{{ t('dod.stickers', { n: order.boxStickers }) }}</p>
+          <button class="ghost small" @click="printSticker">{{ t('qc.printSticker') }}</button>
         </div>
         <p v-if="stickerNote" class="sticker-note">{{ stickerNote }}</p>
       </div>
@@ -171,78 +178,73 @@ function printSticker() {
       <!-- Scan area -->
       <div class="card scan-area">
         <template v-if="!done">
-          <p class="scanning-label">Sedang discan</p>
+          <p class="scanning-label">{{ t('qc.scanning') }}</p>
           <h3 class="scanning-product">{{ activeLine?.product }}</h3>
           <p class="scanning-sku">{{ activeLine?.sku }}</p>
 
           <div class="scan-row">
-            <input
-              v-model="scanInput"
-              placeholder="Arahkan scanner ke barcode unit, atau tekan Enter…"
-              @keyup.enter="onEnter"
-            />
-            <button class="cta" :disabled="!!pending" @click="scan">Scan Unit</button>
-            <button class="ghost" @click="scanBatch">Scan ×10 (lolos)</button>
+            <input v-model="scanInput" :placeholder="t('qc.placeholder')" @keyup.enter="onEnter" />
+            <button class="cta" :disabled="!!pending" @click="scan">{{ t('qc.scanUnit') }}</button>
+            <button class="ghost" @click="scanBatch">{{ t('qc.scanBatch') }}</button>
           </div>
 
           <div v-if="pending" class="flash decide">
-            <p class="flash-title">Unit terdaftar — keputusan QC</p>
+            <p class="flash-title">{{ t('qc.pendingTitle') }}</p>
             <p class="flash-imei">IMEI {{ pending.imei }}</p>
 
             <template v-if="!choosingReason">
               <div class="decide-row">
-                <button class="pass-btn" @click="pass">✓ Lolos</button>
-                <button class="reject-btn" @click="choosingReason = true">✗ Reject</button>
+                <button class="pass-btn" @click="pass">{{ t('qc.pass') }}</button>
+                <button class="reject-btn" @click="choosingReason = true">{{ t('qc.reject') }}</button>
               </div>
-              <p class="flash-sub">Enter = Lolos, lanjut scan berikutnya</p>
+              <p class="flash-sub">{{ t('qc.enterHint') }}</p>
             </template>
 
             <template v-else>
-              <p class="flash-sub reason-label">Pilih alasan reject:</p>
+              <p class="flash-sub reason-label">{{ t('qc.reasonLabel') }}</p>
               <div class="reason-row">
                 <button v-for="r in rejectReasons" :key="r" class="reason-btn" @click="rejectWith(r)">
-                  {{ r }}
+                  {{ t(r) }}
                 </button>
-                <button class="ghost small" @click="choosingReason = false">Batal</button>
+                <button class="ghost small" @click="choosingReason = false">{{ t('common.cancel') }}</button>
               </div>
             </template>
           </div>
 
           <Transition v-else name="flash" mode="out-in">
             <div v-if="flash" :key="flash.imei" class="flash" :class="flash.ok ? 'pass' : 'fail'">
-              <p class="flash-title">{{ flash.ok ? '✓ LOLOS' : '✗ REJECT' }}</p>
+              <p class="flash-title">{{ flash.ok ? t('qc.passFlash') : t('qc.rejectFlash') }}</p>
               <p class="flash-imei">IMEI {{ flash.imei }}</p>
               <p class="flash-sub">
                 {{ flash.ok
-                  ? 'Unit terdaftar ke stok Gudang Shenlong'
-                  : `${flash.reason} — unit dipindahkan ke Gudang Reject` }}
+                  ? t('qc.passSub')
+                  : t('qc.rejectSub', { reason: t(flash.reason ?? '') }) }}
               </p>
             </div>
             <div v-else class="flash idle">
-              <p class="flash-title">Siap scan</p>
-              <p class="flash-sub">Scan menyimpan IMEI unit; operator memutuskan lolos atau reject</p>
+              <p class="flash-title">{{ t('qc.idle') }}</p>
+              <p class="flash-sub">{{ t('qc.idleSub') }}</p>
             </div>
           </Transition>
         </template>
 
         <div v-else class="complete">
           <p class="complete-icon" aria-hidden="true">✓</p>
-          <h3>QC Selesai</h3>
+          <h3>{{ t('qc.done') }}</h3>
           <p class="complete-sub">
-            {{ totals.passed }} unit masuk stok Gudang Shenlong,
-            {{ totals.rejected }} unit ke Gudang Reject.
+            {{ t('qc.doneSub', { p: totals.passed, r: totals.rejected }) }}
           </p>
-          <button class="cta" @click="emit('back')">Kembali ke Daftar Penerimaan</button>
+          <button class="cta" @click="emit('back')">{{ t('qc.backToList') }}</button>
         </div>
 
         <div class="log">
-          <h4>Riwayat Scan</h4>
-          <p v-if="log.length === 0" class="log-empty">Belum ada unit discan pada sesi ini.</p>
+          <h4>{{ t('qc.history') }}</h4>
+          <p v-if="log.length === 0" class="log-empty">{{ t('qc.histEmpty') }}</p>
           <div v-for="entry in log" :key="entry.imei" class="log-row">
             <span class="mark" :class="entry.ok ? 'ok-bg' : 'bad-bg'">{{ entry.ok ? '✓' : '✗' }}</span>
             <p class="log-imei">{{ entry.imei }}</p>
             <p class="log-product">{{ entry.product }}</p>
-            <p class="log-note">{{ entry.ok ? 'Lolos' : entry.reason }}</p>
+            <p class="log-note">{{ entry.ok ? t('qc.passNote') : t(entry.reason ?? '') }}</p>
             <p class="log-time">{{ entry.time }}</p>
           </div>
         </div>

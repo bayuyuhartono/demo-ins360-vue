@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { channelInitials, channelTypes, formatRupiah, formatCompactRupiah } from '../data/orders'
+import { channelInitials, formatRupiah, formatCompactRupiah } from '../data/orders'
+import { t, fmtN } from '../i18n'
 import {
   dailyRevenue,
   totalRevenue,
@@ -20,16 +21,16 @@ const revenueTrend = dailyRevenue.slice(-12).map((d) => d.value)
 const maxProductRevenue = Math.max(...topProducts.map((p) => p.revenue))
 
 const fulfillmentIntake = fulfillmentToday[0].value
-const matchRate = ((imeiScans.matched / imeiScans.scanned) * 100).toLocaleString('id-ID', {
-  maximumFractionDigits: 1,
-})
+const matchRate = computed(() =>
+  fmtN((imeiScans.matched / imeiScans.scanned) * 100, { maximumFractionDigits: 1 }),
+)
 
 const sortedChannels = computed(() =>
   [...channelPerformance].sort((a, b) => b.revenue - a.revenue),
 )
 
 function share(revenue: number) {
-  return ((revenue / totalRevenue) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+  return fmtN((revenue / totalRevenue) * 100, { maximumFractionDigits: 1 })
 }
 
 const toast = ref('')
@@ -45,43 +46,43 @@ function showToast(message: string) {
 <template>
   <div class="page">
     <div class="card toolbar">
-      <select aria-label="Periode laporan">
-        <option>30 hari terakhir</option>
-        <option>7 hari terakhir</option>
-        <option>Bulan ini</option>
-        <option>Bulan lalu</option>
+      <select>
+        <option>{{ t('common.last30') }}</option>
+        <option>{{ t('common.last7') }}</option>
+        <option>{{ t('common.thisMonth') }}</option>
+        <option>{{ t('common.lastMonth') }}</option>
       </select>
-      <p class="period">12 Jun – 11 Jul 2026 · dibandingkan periode sebelumnya</p>
+      <p class="period">{{ t('rep.periodNote') }}</p>
       <div class="spacer"></div>
-      <button class="ghost" @click="showToast('Laporan diunduh sebagai PDF (demo)')">Unduh PDF</button>
-      <button class="cta" @click="showToast('Laporan diekspor ke Excel (demo)')">Ekspor Excel</button>
+      <button class="ghost" @click="showToast(t('rep.toastPdf'))">{{ t('rep.pdf') }}</button>
+      <button class="cta" @click="showToast(t('rep.toastExcel'))">{{ t('rep.excel') }}</button>
     </div>
 
     <section class="stats">
       <StatCard
-        label="Total omzet"
+        :label="t('rep.totalRevenue')"
         :value="formatCompactRupiah(totalRevenue)"
         :delta="12.4"
-        delta-label="vs periode sebelumnya"
+        :delta-label="t('common.vsPrevPeriod')"
         :trend="revenueTrend"
       />
       <StatCard
-        label="Total pesanan"
-        :value="totalOrders.toLocaleString('id-ID')"
+        :label="t('rep.totalOrders')"
+        :value="fmtN(totalOrders)"
         :delta="9.1"
-        delta-label="vs periode sebelumnya"
+        :delta-label="t('common.vsPrevPeriod')"
       />
       <StatCard
-        label="Rata-rata nilai pesanan"
+        :label="t('rep.aov')"
         :value="formatRupiah(averageOrderValue)"
         :delta="3"
-        delta-label="vs periode sebelumnya"
+        :delta-label="t('common.vsPrevPeriod')"
       />
       <StatCard
-        label="Produk terjual"
-        :value="itemsSold.toLocaleString('id-ID')"
+        :label="t('rep.sold')"
+        :value="fmtN(itemsSold)"
         :delta="8.2"
-        delta-label="vs periode sebelumnya"
+        :delta-label="t('common.vsPrevPeriod')"
       />
     </section>
 
@@ -90,46 +91,45 @@ function showToast(message: string) {
     <section class="grid ops">
       <div class="card panel">
         <div class="head">
-          <h3>Operasional Gudang — Engine 360</h3>
-          <p class="sub">Fulfillment hari ini, 11 Jul 2026 · Gudang Shenlong</p>
+          <h3>{{ t('rep.ops') }}</h3>
+          <p class="sub">{{ t('rep.opsSub') }}</p>
         </div>
         <div v-for="(f, i) in fulfillmentToday" :key="f.stage" class="funnel-row">
-          <p class="stage">{{ f.stage }}</p>
+          <p class="stage">{{ t(f.stage) }}</p>
           <div class="track">
             <div class="bar" :style="{ width: (f.value / fulfillmentIntake) * 100 + '%' }"></div>
           </div>
           <p class="f-val">{{ f.value }}</p>
           <p class="f-pct">
-            {{ i === 0 ? '100' : ((f.value / fulfillmentIntake) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) }}%
+            {{ i === 0 ? '100' : fmtN((f.value / fulfillmentIntake) * 100, { maximumFractionDigits: 1 }) }}%
           </p>
         </div>
       </div>
 
       <div class="card panel">
         <div class="head">
-          <h3>Verifikasi Resi + IMEI</h3>
-          <p class="sub">Scan Team Packing di Engine 360, hari ini</p>
+          <h3>{{ t('rep.imei') }}</h3>
+          <p class="sub">{{ t('rep.imeiSub') }}</p>
         </div>
         <div class="scan-grid">
           <div>
-            <p class="scan-label">Total scan IMEI</p>
+            <p class="scan-label">{{ t('rep.scanTotal') }}</p>
             <p class="scan-value">{{ imeiScans.scanned }}</p>
           </div>
           <div>
-            <p class="scan-label">Cocok</p>
+            <p class="scan-label">{{ t('rep.matched') }}</p>
             <p class="scan-value ok">{{ imeiScans.matched }}</p>
           </div>
           <div>
-            <p class="scan-label">Selisih</p>
+            <p class="scan-label">{{ t('rep.mismatch') }}</p>
             <p class="scan-value bad">{{ imeiScans.mismatched }}</p>
           </div>
         </div>
-        <div class="meter" role="img" :aria-label="`Tingkat kecocokan ${matchRate}%`">
+        <div class="meter" role="img" :aria-label="matchRate + '%'">
           <div class="meter-fill" :style="{ width: matchRate + '%' }"></div>
         </div>
         <p class="meter-note">
-          Tingkat kecocokan <strong>{{ matchRate }}%</strong> — {{ imeiScans.mismatched }} unit selisih
-          menunggu pengecekan ulang sebelum diserahkan ke kurir.
+          {{ t('rep.matchNote', { rate: matchRate, n: imeiScans.mismatched }) }}
         </p>
       </div>
     </section>
@@ -137,8 +137,8 @@ function showToast(message: string) {
     <section class="grid">
       <div class="card panel">
         <div class="head">
-          <h3>Produk Terlaris</h3>
-          <p class="sub">30 hari terakhir, berdasarkan omzet</p>
+          <h3>{{ t('rep.topProducts') }}</h3>
+          <p class="sub">{{ t('rep.topSub') }}</p>
         </div>
         <div v-for="(p, i) in topProducts" :key="p.sku" class="prod-row">
           <span class="rank" aria-hidden="true">{{ i + 1 }}</span>
@@ -150,25 +150,25 @@ function showToast(message: string) {
           </div>
           <div class="prod-nums">
             <p class="strong">{{ formatCompactRupiah(p.revenue) }}</p>
-            <p class="muted">{{ p.sold.toLocaleString('id-ID') }} terjual</p>
+            <p class="muted">{{ t('rep.soldCount', { n: fmtN(p.sold) }) }}</p>
           </div>
         </div>
       </div>
 
       <div class="card panel">
         <div class="head">
-          <h3>Performa Channel</h3>
-          <p class="sub">30 hari terakhir · {{ totalOrders.toLocaleString('id-ID') }} pesanan</p>
+          <h3>{{ t('rep.channelPerf') }}</h3>
+          <p class="sub">{{ t('common.last30') }} · {{ fmtN(totalOrders) }} {{ t('unit.orders') }}</p>
         </div>
         <div class="scroll">
           <table>
             <thead>
               <tr>
-                <th>Channel</th>
-                <th class="num">Pesanan</th>
-                <th class="num">Omzet</th>
-                <th class="num">AOV</th>
-                <th class="num">Kontribusi</th>
+                <th>{{ t('th.channel') }}</th>
+                <th class="num">{{ t('th.orders') }}</th>
+                <th class="num">{{ t('th.revenue') }}</th>
+                <th class="num">{{ t('th.aov') }}</th>
+                <th class="num">{{ t('th.share') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -178,11 +178,11 @@ function showToast(message: string) {
                     <span class="chip" aria-hidden="true">{{ channelInitials[c.channel] }}</span>
                     <span>
                       {{ c.channel }}
-                      <small>{{ channelTypes[c.channel] }}</small>
+                      <small>{{ t('ctype.' + c.channel) }}</small>
                     </span>
                   </span>
                 </td>
-                <td class="num">{{ c.orders.toLocaleString('id-ID') }}</td>
+                <td class="num">{{ fmtN(c.orders) }}</td>
                 <td class="num strong">{{ formatCompactRupiah(c.revenue) }}</td>
                 <td class="num">{{ formatCompactRupiah(Math.round(c.revenue / c.orders / 1000) * 1000) }}</td>
                 <td class="num muted">{{ share(c.revenue) }}%</td>

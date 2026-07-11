@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { dailyOrders } from '../data/orders'
+import { t, fmtN } from '../i18n'
 
 const ranges = [
-  { label: '7 hari', days: 7 },
-  { label: '14 hari', days: 14 },
-  { label: '30 hari', days: 30 },
+  { label: 'range.7d', days: 7 },
+  { label: 'range.14d', days: 14 },
+  { label: 'range.30d', days: 30 },
 ]
 const range = ref(14)
 
@@ -97,17 +98,17 @@ const endPoint = computed(() => points.value[points.value.length - 1])
   <div class="card chart-card">
     <div class="head">
       <div>
-        <h3>Tren Pesanan</h3>
-        <p class="sub">Jumlah pesanan masuk per hari, semua channel</p>
+        <h3>{{ t('chart.ordersTitle') }}</h3>
+        <p class="sub">{{ t('chart.ordersSub') }}</p>
       </div>
-      <div class="range" role="group" aria-label="Rentang waktu">
+      <div class="range" role="group">
         <button
           v-for="r in ranges"
           :key="r.days"
           :class="{ on: range === r.days }"
           @click="range = r.days"
         >
-          {{ r.label }}
+          {{ t(r.label) }}
         </button>
       </div>
     </div>
@@ -120,10 +121,10 @@ const endPoint = computed(() => points.value[points.value.length - 1])
         @mouseleave="hover = null"
       >
         <!-- gridlines + y ticks -->
-        <g v-for="t in yTicks" :key="t">
-          <line :x1="PAD.left" :x2="W - PAD.right" :y1="yFor(t)" :y2="yFor(t)" stroke="var(--line)" stroke-width="1" />
-          <text :x="PAD.left - 8" :y="yFor(t) + 4" text-anchor="end" class="tick">
-            {{ t.toLocaleString('id-ID') }}
+        <g v-for="tick in yTicks" :key="tick">
+          <line :x1="PAD.left" :x2="W - PAD.right" :y1="yFor(tick)" :y2="yFor(tick)" stroke="var(--line)" stroke-width="1" />
+          <text :x="PAD.left - 8" :y="yFor(tick) + 4" text-anchor="end" class="tick">
+            {{ fmtN(tick) }}
           </text>
         </g>
 
@@ -153,14 +154,14 @@ const endPoint = computed(() => points.value[points.value.length - 1])
         <g v-if="!hovered">
           <circle :cx="endPoint.x" :cy="endPoint.y" r="4" fill="var(--chart)" stroke="var(--card)" stroke-width="2" />
           <text :x="endPoint.x + 8" :y="endPoint.y + 4" class="end-label">
-            {{ endPoint.value.toLocaleString('id-ID') }}
+            {{ fmtN(endPoint.value) }}
           </text>
         </g>
       </svg>
 
       <div v-if="hovered" class="tooltip" :style="tooltipStyle">
         <p class="t-date">{{ hovered.label }} 2026</p>
-        <p class="t-val"><span class="key" aria-hidden="true"></span>{{ hovered.value.toLocaleString('id-ID') }} pesanan</p>
+        <p class="t-val"><span class="key" aria-hidden="true"></span>{{ fmtN(hovered.value) }} {{ t('unit.orders') }}</p>
       </div>
     </div>
   </div>

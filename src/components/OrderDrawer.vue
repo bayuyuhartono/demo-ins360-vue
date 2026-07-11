@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { channelInitials, formatRupiah, type Order, type OrderStatus } from '../data/orders'
+import { t } from '../i18n'
 
 const props = defineProps<{ order: Order | null }>()
 const emit = defineEmits<{ (e: 'close'): void; (e: 'action', message: string): void }>()
@@ -13,13 +14,7 @@ const statusClass: Record<OrderStatus, string> = {
   Dibatalkan: 'bad',
 }
 
-const steps = [
-  'Pesanan dibuat',
-  'Pembayaran dikonfirmasi',
-  'Diproses & dikemas',
-  'Diserahkan ke kurir',
-  'Pesanan selesai',
-]
+const steps = ['step.created', 'step.paid', 'step.packed', 'step.courier', 'step.done']
 
 const doneSteps: Record<OrderStatus, number> = {
   Baru: 2,
@@ -32,11 +27,11 @@ const doneSteps: Record<OrderStatus, number> = {
 const action = computed(() => {
   switch (props.order?.status) {
     case 'Baru':
-      return { label: 'Proses Pesanan', message: `${props.order.id} diproses` }
+      return { label: t('od.actProcess'), message: t('od.msgProcessed', { id: props.order.id }) }
     case 'Siap Kirim':
-      return { label: 'Cetak Label & Request Pickup', message: `Label ${props.order.id} dicetak, pickup diminta` }
+      return { label: t('od.actPrint'), message: t('od.msgPrinted', { id: props.order.id }) }
     case 'Dikirim':
-      return { label: 'Lacak Pengiriman', message: `Melacak resi ${props.order.awb}` }
+      return { label: t('od.actTrack'), message: t('od.msgTracking', { awb: props.order.awb ?? '' }) }
     default:
       return null
   }
@@ -53,13 +48,13 @@ const action = computed(() => {
               <p class="id">{{ order.id }}</p>
               <p class="date">{{ order.date }}</p>
             </div>
-            <span class="pill" :class="statusClass[order.status]">{{ order.status }}</span>
-            <button class="close" aria-label="Tutup" @click="emit('close')">✕</button>
+            <span class="pill" :class="statusClass[order.status]">{{ t('status.' + order.status) }}</span>
+            <button class="close" aria-label="Close" @click="emit('close')">✕</button>
           </header>
 
           <div class="body">
             <section>
-              <h4>Channel</h4>
+              <h4>{{ t('od.channel') }}</h4>
               <div class="channel">
                 <span class="chip" aria-hidden="true">{{ channelInitials[order.channel] }}</span>
                 <div>
@@ -71,7 +66,7 @@ const action = computed(() => {
             </section>
 
             <section>
-              <h4>Pelanggan</h4>
+              <h4>{{ t('od.customer') }}</h4>
               <p class="strong">{{ order.customer }}</p>
               <p class="muted">{{ order.phone }}</p>
               <p class="muted">{{ order.address }}</p>
@@ -79,19 +74,19 @@ const action = computed(() => {
 
             <section class="two-col">
               <div>
-                <h4>Pengiriman</h4>
+                <h4>{{ t('od.shipping') }}</h4>
                 <p class="strong">{{ order.courier }}</p>
-                <p class="muted">{{ order.awb ? `Resi: ${order.awb}` : 'Resi belum tersedia' }}</p>
+                <p class="muted">{{ order.awb ? t('od.awb', { awb: order.awb }) : t('od.noAwb') }}</p>
               </div>
               <div>
-                <h4>Pembayaran</h4>
+                <h4>{{ t('od.payment') }}</h4>
                 <p class="strong">{{ order.payment }}</p>
-                <p class="muted">Lunas</p>
+                <p class="muted">{{ t('od.paid') }}</p>
               </div>
             </section>
 
             <section>
-              <h4>Produk ({{ order.items }} item)</h4>
+              <h4>{{ t('od.products', { n: order.items }) }}</h4>
               <div v-for="p in order.products" :key="p.name" class="product">
                 <div>
                   <p class="strong">{{ p.name }}</p>
@@ -101,22 +96,22 @@ const action = computed(() => {
                 <p class="line-total">{{ formatRupiah(p.qty * p.price) }}</p>
               </div>
               <div class="total-row">
-                <p>Total</p>
+                <p>{{ t('od.total') }}</p>
                 <p class="grand">{{ formatRupiah(order.total) }}</p>
               </div>
             </section>
 
             <section>
-              <h4>Riwayat Status</h4>
+              <h4>{{ t('od.history') }}</h4>
               <ol class="timeline" :class="{ cancelled: order.status === 'Dibatalkan' }">
                 <li
                   v-for="(step, i) in steps"
                   :key="step"
                   :class="{ done: i < doneSteps[order.status] }"
                 >
-                  {{ step }}
+                  {{ t(step) }}
                 </li>
-                <li v-if="order.status === 'Dibatalkan'" class="cancel">Pesanan dibatalkan</li>
+                <li v-if="order.status === 'Dibatalkan'" class="cancel">{{ t('step.cancelled') }}</li>
               </ol>
             </section>
           </div>

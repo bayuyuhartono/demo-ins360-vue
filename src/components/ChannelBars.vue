@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { channelTotals, channelInitials } from '../data/orders'
+import { t, fmtN } from '../i18n'
 
 const max = computed(() => Math.max(...channelTotals.map((c) => c.orders)))
 const total = computed(() => channelTotals.reduce((s, c) => s + c.orders, 0))
 const hover = ref<string | null>(null)
 
 function pct(orders: number) {
-  return ((orders / total.value) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+  return fmtN((orders / total.value) * 100, { maximumFractionDigits: 1 })
 }
 </script>
 
 <template>
   <div class="card channels">
     <div class="head">
-      <h3>Pesanan per Channel</h3>
-      <p class="sub">30 hari terakhir · {{ total.toLocaleString('id-ID') }} pesanan</p>
+      <h3>{{ t('channels.title') }}</h3>
+      <p class="sub">{{ t('common.last30') }} · {{ fmtN(total) }} {{ t('unit.orders') }}</p>
     </div>
 
     <div
@@ -31,7 +32,7 @@ function pct(orders: number) {
       <div class="track">
         <div class="bar" :style="{ width: (c.orders / max) * 100 + '%' }"></div>
       </div>
-      <span class="val">{{ c.orders.toLocaleString('id-ID') }}</span>
+      <span class="val">{{ fmtN(c.orders) }}</span>
       <span class="pct">{{ pct(c.orders) }}%</span>
     </div>
   </div>

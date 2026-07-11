@@ -1,3 +1,5 @@
+import { fmtN, locale } from '../i18n'
+
 export type OrderStatus =
   | 'Baru'
   | 'Siap Kirim'
@@ -335,11 +337,19 @@ export const channelTotals: { channel: Channel; orders: number }[] = [
 ]
 
 export function formatRupiah(n: number): string {
-  return 'Rp' + n.toLocaleString('id-ID')
+  return 'Rp' + fmtN(n)
 }
 
+/** Compact rupiah with locale-specific magnitude suffixes: 'jt'/'M' (id), 'M'/'B' (en). */
 export function formatCompactRupiah(n: number): string {
-  if (n >= 1_000_000_000) return 'Rp' + (n / 1_000_000_000).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M'
-  if (n >= 1_000_000) return 'Rp' + (n / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt'
+  const idn = locale.value === 'id'
+  if (n >= 1_000_000_000) {
+    const v = fmtN(n / 1_000_000_000, { maximumFractionDigits: 2 })
+    return idn ? `Rp${v} M` : `Rp${v}B`
+  }
+  if (n >= 1_000_000) {
+    const v = fmtN(n / 1_000_000, { maximumFractionDigits: 1 })
+    return idn ? `Rp${v} jt` : `Rp${v}M`
+  }
   return formatRupiah(n)
 }

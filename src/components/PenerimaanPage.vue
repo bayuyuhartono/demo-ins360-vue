@@ -12,6 +12,7 @@ import {
 import StatCard from './StatCard.vue'
 import DODrawer from './DODrawer.vue'
 import QCScanStation from './QCScanStation.vue'
+import { t, fmtN } from '../i18n'
 
 const statuses: Array<'Semua' | DOStatus> = ['Semua', 'Menunggu QC', 'QC Berjalan', 'Selesai']
 
@@ -74,25 +75,25 @@ function openScanStation() {
 
     <template v-else>
     <section class="stats">
-      <StatCard label="DO bulan ini" :value="String(deliveryOrders.length)" />
-      <StatCard label="Unit diterima (scan)" :value="unitsReceived.toLocaleString('id-ID')" />
+      <StatCard :label="t('rcv.doMonth')" :value="String(deliveryOrders.length)" />
+      <StatCard :label="t('rcv.units')" :value="fmtN(unitsReceived)" />
       <StatCard
-        label="QC pass rate"
-        :value="qcPassRate.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%'"
+        :label="t('rcv.passRate')"
+        :value="fmtN(qcPassRate, { maximumFractionDigits: 1 }) + '%'"
       />
-      <StatCard label="Unit reject" :value="String(unitsRejected)" />
+      <StatCard :label="t('rcv.rejected')" :value="String(unitsRejected)" />
     </section>
 
     <div class="card toolbar">
-      <input v-model="query" type="search" placeholder="Cari no. DO, container, atau produk…" />
-      <select aria-label="Periode">
-        <option>Bulan ini</option>
-        <option>30 hari terakhir</option>
-        <option>Bulan lalu</option>
+      <input v-model="query" type="search" :placeholder="t('rcv.search')" />
+      <select>
+        <option>{{ t('common.thisMonth') }}</option>
+        <option>{{ t('common.last30') }}</option>
+        <option>{{ t('common.lastMonth') }}</option>
       </select>
       <div class="spacer"></div>
-      <button class="ghost" @click="showToast('Laporan penerimaan diekspor (demo)')">Ekspor</button>
-      <button class="cta" @click="showToast('Scan OCR dokumen DO (demo)')">+ Input DO Baru</button>
+      <button class="ghost" @click="showToast(t('rcv.toastExport'))">{{ t('common.export') }}</button>
+      <button class="cta" @click="showToast(t('rcv.toastOcr'))">{{ t('rcv.newDo') }}</button>
     </div>
 
     <div class="card table-card">
@@ -105,7 +106,7 @@ function openScanStation() {
           :class="{ on: activeStatus === s }"
           @click="activeStatus = s"
         >
-          {{ s }} <span class="count">{{ count(s) }}</span>
+          {{ s === 'Semua' ? t('common.all') : t('dostatus.' + s) }} <span class="count">{{ count(s) }}</span>
         </button>
       </div>
 
@@ -113,14 +114,14 @@ function openScanStation() {
         <table>
           <thead>
             <tr>
-              <th>No. Penerimaan</th>
-              <th>Container</th>
-              <th>Input</th>
-              <th>Progres Scan</th>
-              <th class="num">Unit DO</th>
-              <th class="num">Lolos</th>
-              <th class="num">Reject</th>
-              <th>Status</th>
+              <th>{{ t('rcv.thNo') }}</th>
+              <th>{{ t('rcv.thContainer') }}</th>
+              <th>{{ t('rcv.thInput') }}</th>
+              <th>{{ t('rcv.thProgress') }}</th>
+              <th class="num">{{ t('rcv.thExpected') }}</th>
+              <th class="num">{{ t('rcv.thPassed') }}</th>
+              <th class="num">{{ t('rcv.thRejected') }}</th>
+              <th>{{ t('th.status') }}</th>
               <th></th>
             </tr>
           </thead>
@@ -142,7 +143,7 @@ function openScanStation() {
                   <div class="bar" :style="{ width: progress(d).pct + '%' }"></div>
                 </div>
                 <p class="sub-line">
-                  {{ progress(d).scanned }}/{{ progress(d).expected }} unit discan
+                  {{ t('rcv.scannedOf', { a: progress(d).scanned, b: progress(d).expected }) }}
                 </p>
               </td>
               <td class="num">{{ progress(d).expected }}</td>
@@ -151,12 +152,12 @@ function openScanStation() {
                 {{ progress(d).rejected }}
               </td>
               <td>
-                <span class="pill" :class="statusClass[d.status]">{{ d.status }}</span>
+                <span class="pill" :class="statusClass[d.status]">{{ t('dostatus.' + d.status) }}</span>
               </td>
               <td class="chevron" aria-hidden="true">›</td>
             </tr>
             <tr v-if="filtered.length === 0">
-              <td colspan="9" class="empty">Tidak ada penerimaan yang cocok.</td>
+              <td colspan="9" class="empty">{{ t('common.noMatch') }}</td>
             </tr>
           </tbody>
         </table>

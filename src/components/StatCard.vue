@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { t, fmtN } from '../i18n'
 
 const props = defineProps<{
   label: string
@@ -48,7 +49,7 @@ const sparkline = computed(() => {
     </div>
     <p v-if="delta !== undefined" class="delta" :class="deltaGood ? 'good' : 'bad'">
       <span aria-hidden="true">{{ delta >= 0 ? '▲' : '▼' }}</span>
-      {{ Math.abs(delta).toLocaleString('id-ID') }}% {{ deltaLabel ?? 'vs kemarin' }}
+      {{ fmtN(Math.abs(delta)) }}% {{ deltaLabel ?? t('common.vsYesterday') }}
     </p>
   </div>
 </template>

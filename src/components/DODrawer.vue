@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { lineTotals, type DeliveryOrder, type DOStatus } from '../data/penerimaan'
+import { t } from '../i18n'
 
 const props = defineProps<{ order: DeliveryOrder | null }>()
 const emit = defineEmits<{
@@ -20,11 +21,11 @@ const totals = computed(() => (props.order ? lineTotals(props.order) : null))
 const action = computed(() => {
   switch (props.order?.status) {
     case 'Menunggu QC':
-      return { label: 'Mulai QC — Buka Container', scan: true, message: '' }
+      return { label: t('dod.actStart'), scan: true, message: '' }
     case 'QC Berjalan':
-      return { label: 'Lanjutkan Scan Produk', scan: true, message: '' }
+      return { label: t('dod.actContinue'), scan: true, message: '' }
     case 'Selesai':
-      return { label: 'Cetak Laporan QC', scan: false, message: `Laporan QC ${props.order.id} dicetak` }
+      return { label: t('dod.actPrint'), scan: false, message: t('dod.msgPrinted', { id: props.order.id }) }
     default:
       return null
   }
@@ -41,28 +42,28 @@ const action = computed(() => {
               <p class="id">{{ order.id }}</p>
               <p class="date">{{ order.doNumber }} · {{ order.arrival }}</p>
             </div>
-            <span class="pill" :class="statusClass[order.status]">{{ order.status }}</span>
-            <button class="close" aria-label="Tutup" @click="emit('close')">✕</button>
+            <span class="pill" :class="statusClass[order.status]">{{ t('dostatus.' + order.status) }}</span>
+            <button class="close" aria-label="Close" @click="emit('close')">✕</button>
           </header>
 
           <div class="body">
             <section class="two-col">
               <div>
-                <h4>Importir</h4>
+                <h4>{{ t('dod.importer') }}</h4>
                 <p class="strong">{{ order.supplier }}</p>
                 <p class="muted">Container {{ order.container }}</p>
               </div>
               <div>
-                <h4>Input DO</h4>
+                <h4>{{ t('dod.doInput') }}</h4>
                 <span class="pill" :class="order.capture === 'OCR' ? 'neutral' : 'muted-pill'">
-                  {{ order.capture === 'OCR' ? 'Scan OCR' : 'Entri Manual' }}
+                  {{ order.capture === 'OCR' ? t('dod.ocr') : t('dod.manual') }}
                 </span>
-                <p class="muted sticker">{{ order.boxStickers }} box sticker dicetak</p>
+                <p class="muted sticker">{{ t('dod.stickers', { n: order.boxStickers }) }}</p>
               </div>
             </section>
 
             <section>
-              <h4>Hasil QC per Produk</h4>
+              <h4>{{ t('dod.qcResults') }}</h4>
               <div v-for="l in order.lines" :key="l.sku" class="line">
                 <div class="line-head">
                   <div>
@@ -73,30 +74,30 @@ const action = computed(() => {
                     {{ l.scanned }}/{{ l.expected }}
                   </p>
                 </div>
-                <div class="qc-bar" role="img" :aria-label="`${l.passed} lolos, ${l.rejected} reject dari ${l.expected} unit`">
+                <div class="qc-bar" role="img" :aria-label="`${l.passed}/${l.expected}`">
                   <div class="seg pass" :style="{ width: (l.passed / l.expected) * 100 + '%' }"></div>
                   <div class="seg fail" :style="{ width: (l.rejected / l.expected) * 100 + '%' }"></div>
                 </div>
                 <p class="qc-note">
-                  <span class="ok">{{ l.passed }} lolos</span>
-                  <span v-if="l.rejected" class="bad"> · {{ l.rejected }} reject</span>
-                  <span v-if="l.scanned < l.expected" class="pending"> · {{ l.expected - l.scanned }} belum discan</span>
+                  <span class="ok">{{ t('dod.passed', { n: l.passed }) }}</span>
+                  <span v-if="l.rejected" class="bad"> · {{ t('dod.rejectedN', { n: l.rejected }) }}</span>
+                  <span v-if="l.scanned < l.expected" class="pending"> · {{ t('dod.notScanned', { n: l.expected - l.scanned }) }}</span>
                 </p>
                 <p v-if="l.imeiSample.length" class="imei">
-                  IMEI terdaftar: {{ l.imeiSample.join(', ') }}<span v-if="l.passed > l.imeiSample.length">, +{{ l.passed - l.imeiSample.length }} lainnya</span>
+                  {{ t('dod.imeiReg') }}{{ l.imeiSample.join(', ') }}<span v-if="l.passed > l.imeiSample.length">{{ t('dod.more', { n: l.passed - l.imeiSample.length }) }}</span>
                 </p>
               </div>
 
               <div v-if="totals" class="total-row">
-                <p>Total unit</p>
+                <p>{{ t('dod.totalUnits') }}</p>
                 <p class="grand">
-                  <span class="ok">{{ totals.passed }} lolos</span>
-                  <span class="bad" v-if="totals.rejected"> · {{ totals.rejected }} reject</span>
-                  · {{ totals.expected }} di DO
+                  <span class="ok">{{ t('dod.passed', { n: totals.passed }) }}</span>
+                  <span class="bad" v-if="totals.rejected"> · {{ t('dod.rejectedN', { n: totals.rejected }) }}</span>
+                  · {{ t('dod.onDo', { n: totals.expected }) }}
                 </p>
               </div>
               <p v-if="totals && totals.rejected > 0" class="reject-note">
-                Unit reject dipindahkan ke <strong>Gudang Shenlong Reject</strong> dan tidak masuk stok jual.
+                {{ t('dod.rejectNote', { wh: 'Gudang Shenlong Reject' }) }}
               </p>
             </section>
           </div>

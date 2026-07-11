@@ -9,12 +9,12 @@ import {
   rejectStock,
   stockState,
   inventoryValue,
-  warehouseNames,
   type Product,
   type StockState,
   type WarehouseKey,
 } from '../data/products'
 import StatCard from './StatCard.vue'
+import { t } from '../i18n'
 
 const states: Array<'Semua' | StockState> = ['Semua', 'Aman', 'Menipis', 'Habis']
 
@@ -73,22 +73,22 @@ function showToast(message: string) {
 <template>
   <div class="page">
     <section class="stats">
-      <StatCard label="Total SKU" :value="String(products.length)" />
-      <StatCard label="Nilai inventori" :value="formatCompactRupiah(inventoryValue)" />
-      <StatCard label="Stok menipis" :value="String(count('Menipis'))" />
-      <StatCard label="Stok habis" :value="String(count('Habis'))" />
+      <StatCard :label="t('inv.totalSku')" :value="String(products.length)" />
+      <StatCard :label="t('inv.value')" :value="formatCompactRupiah(inventoryValue)" />
+      <StatCard :label="t('inv.low')" :value="String(count('Menipis'))" />
+      <StatCard :label="t('inv.out')" :value="String(count('Habis'))" />
     </section>
 
     <div class="card toolbar">
-      <input v-model="query" type="search" placeholder="Cari nama produk atau SKU…" />
+      <input v-model="query" type="search" :placeholder="t('products.search')" />
       <select v-model="warehouse" aria-label="Filter gudang">
         <option v-for="w in warehouses" :key="w" :value="w">
-          {{ w === 'Semua Gudang' ? w : warehouseNames[w] }}
+          {{ w === 'Semua Gudang' ? t('inv.allWh') : t('wh.' + w) }}
         </option>
       </select>
       <div class="spacer"></div>
-      <button class="ghost" @click="showToast('Transfer stok antar gudang (demo)')">Transfer Stok</button>
-      <button class="cta" @click="showToast('Penyesuaian stok disimpan (demo)')">Penyesuaian Stok</button>
+      <button class="ghost" @click="showToast(t('inv.toastTransfer'))">{{ t('inv.transfer') }}</button>
+      <button class="cta" @click="showToast(t('inv.toastAdjust'))">{{ t('inv.adjust') }}</button>
     </div>
 
     <div class="card table-card">
@@ -101,7 +101,7 @@ function showToast(message: string) {
           :class="{ on: activeState === s }"
           @click="activeState = s"
         >
-          {{ s }} <span class="count">{{ count(s) }}</span>
+          {{ s === 'Semua' ? t('common.all') : t('sstate.' + s) }} <span class="count">{{ count(s) }}</span>
         </button>
       </div>
 
@@ -109,18 +109,18 @@ function showToast(message: string) {
         <table>
           <thead>
             <tr>
-              <th>Produk</th>
+              <th>{{ t('th.product') }}</th>
               <template v-if="allWarehouses">
-                <th class="num">Gd. Shenlong</th>
-                <th class="num">Gd. Surabaya</th>
-                <th class="num">Reject</th>
-                <th class="num">Total Jual</th>
+                <th class="num">{{ t('whShort.jkt') }}</th>
+                <th class="num">{{ t('whShort.sby') }}</th>
+                <th class="num">{{ t('inv.thReject') }}</th>
+                <th class="num">{{ t('inv.thSellable') }}</th>
               </template>
-              <th v-else class="num">Stok</th>
-              <th class="num">Dialokasi</th>
-              <th class="num">Tersedia</th>
-              <th class="num">Stok Min.</th>
-              <th>Status</th>
+              <th v-else class="num">{{ t('th.stock') }}</th>
+              <th class="num">{{ t('inv.thAllocated') }}</th>
+              <th class="num">{{ t('inv.thAvailable') }}</th>
+              <th class="num">{{ t('inv.thMin') }}</th>
+              <th>{{ t('th.status') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -145,11 +145,11 @@ function showToast(message: string) {
               <td class="num strong">{{ availableOf(p) }}</td>
               <td class="num muted">{{ p.minStock }}</td>
               <td>
-                <span class="pill" :class="stateClass[stockState(p)]">{{ stockState(p) }}</span>
+                <span class="pill" :class="stateClass[stockState(p)]">{{ t('sstate.' + stockState(p)) }}</span>
               </td>
             </tr>
             <tr v-if="filtered.length === 0">
-              <td colspan="8" class="empty">Tidak ada produk yang cocok.</td>
+              <td colspan="8" class="empty">{{ t('common.noMatch') }}</td>
             </tr>
           </tbody>
         </table>
