@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { channelInitials, formatRupiah, type Channel } from '../data/orders'
 import {
   stockState,
@@ -7,9 +8,20 @@ import {
   type Product,
   type ProductStatus,
   type StockState,
+  type WarehouseKey,
 } from '../data/products'
 
-defineProps<{ product: Product | null }>()
+const props = defineProps<{ product: Product | null }>()
+
+const warehouseRows = computed(() => {
+  const p = props.product
+  if (!p) return []
+  return (Object.keys(p.warehouses) as WarehouseKey[]).map((key) => ({
+    key,
+    name: warehouseNames[key],
+    ...p.warehouses[key]!,
+  }))
+})
 const emit = defineEmits<{ (e: 'close'): void; (e: 'action', message: string): void }>()
 
 const statusClass: Record<ProductStatus, string> = {
@@ -63,10 +75,10 @@ const allChannels: Channel[] = [
 
             <section>
               <h4>Stok per Gudang</h4>
-              <div v-for="(wh, key) in product.warehouses" :key="key" class="wh-row">
-                <p class="strong">{{ warehouseNames[key] }}</p>
-                <p class="muted">Dialokasi {{ wh.allocated }}</p>
-                <p class="wh-stock">{{ wh.stock }}</p>
+              <div v-for="row in warehouseRows" :key="row.key" class="wh-row">
+                <p class="strong">{{ row.name }}</p>
+                <p class="muted">{{ row.key === 'rej' ? 'Non-jual' : `Dialokasi ${row.allocated}` }}</p>
+                <p class="wh-stock" :class="{ rej: row.key === 'rej' }">{{ row.stock }}</p>
               </div>
               <div class="wh-row total">
                 <p class="strong">Tersedia untuk dijual</p>
@@ -264,6 +276,10 @@ h4 {
 .wh-row.total {
   border-top: 1px dashed var(--line);
   margin-top: 4px;
+}
+
+.wh-stock.rej {
+  color: var(--status-bad);
 }
 
 .listing {

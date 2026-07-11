@@ -1,0 +1,83 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A **client-pitch demo** of an omnichannel order dashboard (Jubelio-style) for an Insta360 distributor. Everything runs on hardcoded dummy data — there is no backend, no API, no router. It models the client's "Engine 360" flow: orders come in from marketplaces (Shopee, Tokopedia, TikTok Shop), Webstore, and offline/B2B channels (Sales, Konsinyasi, Authorized Dealer via Purchase Orders); the warehouse fulfills by Resi + IMEI. All UI copy is in Indonesian.
+
+## Commands
+
+```bash
+npm run dev        # Vite dev server on http://localhost:5173
+npm run build      # vue-tsc type check + production build — run this to verify changes
+npm run preview    # serve the production build
+```
+
+There are no tests and no linter; `npm run build` (which type-checks) is the verification gate.
+
+To visually verify a screen headlessly:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+  --hide-scrollbars --window-size=1440,1000 --screenshot=out.png --virtual-time-budget=6000 \
+  http://localhost:5173
+```
+
+Navigation is state-based, so to screenshot a non-default screen, temporarily change
+`const active = ref('Dashboard')` in `src/App.vue` (and revert afterwards). Same trick for
+drawers: temporarily seed the page's `detail` ref.
+
+## Architecture
+
+**Navigation:** no vue-router. `src/App.vue` holds `active = ref('Dashboard')`; the sidebar
+(`AppSidebar.vue`) emits `navigate`, and App.vue renders the matching page component via
+`v-if`/`v-else-if`. Unbuilt menu items fall through to a "fase berikutnya" placeholder card.
+To add a screen: create the page component, add a `v-else-if` branch and a `subtitles` entry
+in App.vue (the menu item usually already exists in AppSidebar's `menu` array).
+
+**Data layer (`src/data/`)** — the single source of truth; components never hardcode numbers:
+
+- `orders.ts` — `Channel` union (7 channels) + `channelInitials`/`channelTypes` maps, ~27 dummy
+  orders (with per-line products, IMEI arrays on camera units, PO numbers on B2B orders),
+  `dailyOrders` (30-day trend), `channelTotals`, `needsAction`, and the `formatRupiah` /
+  `formatCompactRupiah` helpers.
+- `products.ts` — 15-product catalog with per-warehouse stock (`jkt` = Gudang Shenlong,
+  `sby` = Gudang Surabaya), plus derived helpers (`totalStock`, `available`, `stockState`,
+  `inventoryValue`).
+- `laporan.ts` — report data **derived from** `orders.ts` (daily revenue from daily orders,
+  channel revenue scaled to sum exactly to `totalRevenue`), plus the Engine 360 fulfillment
+  funnel and IMEI scan stats.
+- `penerimaan.ts` — inbound receiving: DOs from the importir (Polaris) going through the QC
+  Engine (per-line expected/scanned/passed/rejected + IMEI samples), `pendingQC` for the
+  sidebar badge. Per-product QC rejects match the `rej` (Gudang Reject) stock in
+  `products.ts` — 13 units total; keep them in sync.
+
+**Cross-screen consistency is deliberate and must be preserved:** `channelTotals` sums to the
+`dailyOrders` total (5.527); the sidebar badge and the "Perlu diproses" stat both compute from
+`needsAction`; order totals/item counts are computed from product lines (never stored); the
+fulfillment funnel's "Pesanan masuk" equals the dashboard's "Pesanan hari ini" (248); Laporan
+kontribusi percentages sum to 100%. When changing any number, keep these invariants.
+
+**Component patterns (`src/components/`):** each menu screen is a `*Page.vue` composed of the
+same building blocks — a `.card .toolbar` filter row, status tabs with count badges, a table
+with row-click opening a `Teleport`-ed slide-in drawer (`OrderDrawer`, `ProductDrawer`), and a
+fixed bottom toast for demo actions (actions don't mutate data; they show a toast). Status
+pills, channel chips, and the toast are duplicated per component by convention rather than
+extracted. Charts (`OrdersChart`, `RevenueChart`, sparklines in `StatCard`) are hand-built
+inline SVG — single blue series, area wash at 10% opacity, clean y-axis steps, hover
+crosshair + tooltip.
+
+## Design system
+
+Design tokens live in `src/style.css` `:root` — always use them, never raw hex in components.
+Brand base colors: `--accent: #FFF200` (yellow — CTAs, active nav, badges; always with dark
+`--ink` text, never as text color itself), `--bg: #F5F5F5`, `--soft: #D6E6F2` (chips, soft
+fills), `--ink: #303841` (sidebar bg, text). Chart marks use `--chart: #2F6FA8` (validated for
+contrast/CVD — the brand's light blue and yellow fail on white; don't chart with them). Status
+pill colors are reserved (`--status-*`) and always render with a text label. Font is
+Montserrat (Google Fonts, loaded in `index.html`). The sidebar logo is `assets/instalogo.svg`
+(black fill) inverted via CSS filter.
+
+Currency formats as `Rp467.000` (id-ID locale), compact as `Rp42,7 jt` / `Rp1,05 M`. Dummy
+"today" is 11 Jul 2026.

@@ -6,6 +6,7 @@ import {
   totalStock,
   totalAllocated,
   available,
+  rejectStock,
   stockState,
   inventoryValue,
   warehouseNames,
@@ -23,7 +24,7 @@ const stateClass: Record<StockState, string> = {
   Habis: 'bad',
 }
 
-const warehouses: Array<'Semua Gudang' | WarehouseKey> = ['Semua Gudang', 'jkt', 'sby']
+const warehouses: Array<'Semua Gudang' | WarehouseKey> = ['Semua Gudang', 'jkt', 'sby', 'rej']
 
 const activeState = ref<'Semua' | StockState>('Semua')
 const warehouse = ref<'Semua Gudang' | WarehouseKey>('Semua Gudang')
@@ -34,13 +35,15 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined
 const allWarehouses = computed(() => warehouse.value === 'Semua Gudang')
 
 function stockOf(p: Product) {
-  return allWarehouses.value ? totalStock(p) : p.warehouses[warehouse.value as WarehouseKey].stock
+  return allWarehouses.value
+    ? totalStock(p)
+    : (p.warehouses[warehouse.value as WarehouseKey]?.stock ?? 0)
 }
 
 function allocatedOf(p: Product) {
   return allWarehouses.value
     ? totalAllocated(p)
-    : p.warehouses[warehouse.value as WarehouseKey].allocated
+    : (p.warehouses[warehouse.value as WarehouseKey]?.allocated ?? 0)
 }
 
 function availableOf(p: Product) {
@@ -110,7 +113,8 @@ function showToast(message: string) {
               <template v-if="allWarehouses">
                 <th class="num">Gd. Shenlong</th>
                 <th class="num">Gd. Surabaya</th>
-                <th class="num">Total</th>
+                <th class="num">Reject</th>
+                <th class="num">Total Jual</th>
               </template>
               <th v-else class="num">Stok</th>
               <th class="num">Dialokasi</th>
@@ -133,6 +137,7 @@ function showToast(message: string) {
               <template v-if="allWarehouses">
                 <td class="num">{{ p.warehouses.jkt.stock }}</td>
                 <td class="num">{{ p.warehouses.sby.stock }}</td>
+                <td class="num" :class="rejectStock(p) > 0 ? 'rej' : 'muted'">{{ rejectStock(p) }}</td>
                 <td class="num strong">{{ totalStock(p) }}</td>
               </template>
               <td v-else class="num strong">{{ stockOf(p) }}</td>
@@ -332,6 +337,11 @@ tbody tr:hover {
 
 .muted {
   color: var(--ink-2);
+}
+
+.rej {
+  color: var(--status-bad);
+  font-weight: 600;
 }
 
 .product {

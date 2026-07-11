@@ -19,10 +19,15 @@ export interface Product {
   /** Below this total stock the product counts as "Menipis". */
   minStock: number
   channels: Channel[]
-  warehouses: { jkt: WarehouseStock; sby: WarehouseStock }
+  /** `rej` (Gudang Reject) holds QC rejects from penerimaan — never sellable. */
+  warehouses: { jkt: WarehouseStock; sby: WarehouseStock; rej?: WarehouseStock }
 }
 
-export const warehouseNames = { jkt: 'Gudang Shenlong', sby: 'Gudang Surabaya' } as const
+export const warehouseNames = {
+  jkt: 'Gudang Shenlong',
+  sby: 'Gudang Surabaya',
+  rej: 'Gudang Reject',
+} as const
 export type WarehouseKey = keyof typeof warehouseNames
 
 const ALL: Channel[] = ['Shopee', 'Tokopedia', 'TikTok Shop', 'Webstore']
@@ -32,23 +37,23 @@ export const products: Product[] = [
   {
     sku: 'CAM-X5-STD', name: 'Insta360 X5 — Standard Bundle', thumb: 'X5', category: 'Kamera',
     price: 7499000, status: 'Aktif', minStock: 5, channels: [...ALL, ...B2B],
-    warehouses: { jkt: { stock: 12, allocated: 3 }, sby: { stock: 6, allocated: 1 } },
+    warehouses: { jkt: { stock: 12, allocated: 3 }, sby: { stock: 6, allocated: 1 }, rej: { stock: 3, allocated: 0 } },
   },
   {
     sku: 'CAM-GO3S', name: 'Insta360 GO 3S', thumb: 'GO', category: 'Kamera',
     price: 5299000, status: 'Aktif', minStock: 5,
     channels: ['Shopee', 'Tokopedia', 'TikTok Shop', 'Webstore', ...B2B],
-    warehouses: { jkt: { stock: 8, allocated: 1 }, sby: { stock: 4, allocated: 0 } },
+    warehouses: { jkt: { stock: 8, allocated: 1 }, sby: { stock: 4, allocated: 0 }, rej: { stock: 3, allocated: 0 } },
   },
   {
     sku: 'CAM-ACE2', name: 'Insta360 Ace Pro 2', thumb: 'AP', category: 'Kamera',
     price: 6199000, status: 'Draf', minStock: 5, channels: [],
-    warehouses: { jkt: { stock: 15, allocated: 0 }, sby: { stock: 0, allocated: 0 } },
+    warehouses: { jkt: { stock: 15, allocated: 0 }, sby: { stock: 0, allocated: 0 }, rej: { stock: 1, allocated: 0 } },
   },
   {
     sku: 'ACC-SS114', name: 'Selfie Stick 114cm', thumb: 'SS', category: 'Aksesori',
     price: 249000, status: 'Aktif', minStock: 20, channels: [...ALL, 'Sales', 'Konsinyasi'],
-    warehouses: { jkt: { stock: 86, allocated: 12 }, sby: { stock: 44, allocated: 6 } },
+    warehouses: { jkt: { stock: 86, allocated: 12 }, sby: { stock: 44, allocated: 6 }, rej: { stock: 2, allocated: 0 } },
   },
   {
     sku: 'ACC-SS85', name: 'Invisible Selfie Stick 85cm', thumb: 'IS', category: 'Aksesori',
@@ -65,7 +70,7 @@ export const products: Product[] = [
     sku: 'ACC-LGX5', name: 'Sticky Lens Guard X5', thumb: 'LG', category: 'Proteksi',
     price: 159000, status: 'Aktif', minStock: 25,
     channels: ['Shopee', 'Tokopedia', 'Webstore'],
-    warehouses: { jkt: { stock: 120, allocated: 10 }, sby: { stock: 58, allocated: 3 } },
+    warehouses: { jkt: { stock: 120, allocated: 10 }, sby: { stock: 58, allocated: 3 }, rej: { stock: 3, allocated: 0 } },
   },
   {
     sku: 'ACC-TFGO3S', name: 'Tempered Film GO 3S', thumb: 'TF', category: 'Proteksi',
@@ -86,7 +91,7 @@ export const products: Product[] = [
   {
     sku: 'ACC-CCM', name: 'Carrying Case Mini', thumb: 'CC', category: 'Aksesori',
     price: 189000, status: 'Aktif', minStock: 15, channels: ALL,
-    warehouses: { jkt: { stock: 38, allocated: 5 }, sby: { stock: 12, allocated: 1 } },
+    warehouses: { jkt: { stock: 38, allocated: 5 }, sby: { stock: 12, allocated: 1 }, rej: { stock: 1, allocated: 0 } },
   },
   {
     sku: 'ACC-NDX5', name: 'ND Filter Set X5', thumb: 'ND', category: 'Aksesori',
@@ -115,8 +120,13 @@ export const products: Product[] = [
 
 export type StockState = 'Aman' | 'Menipis' | 'Habis'
 
+/** Sellable stock only — Gudang Reject is excluded. */
 export function totalStock(p: Product): number {
   return p.warehouses.jkt.stock + p.warehouses.sby.stock
+}
+
+export function rejectStock(p: Product): number {
+  return p.warehouses.rej?.stock ?? 0
 }
 
 export function totalAllocated(p: Product): number {

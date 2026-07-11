@@ -6,6 +6,7 @@ import OrdersChart from './components/OrdersChart.vue'
 import ChannelBars from './components/ChannelBars.vue'
 import OrdersTable from './components/OrdersTable.vue'
 import PesananPage from './components/PesananPage.vue'
+import PenerimaanPage from './components/PenerimaanPage.vue'
 import ProdukPage from './components/ProdukPage.vue'
 import InventoriPage from './components/InventoriPage.vue'
 import LaporanPage from './components/LaporanPage.vue'
@@ -17,6 +18,7 @@ const trend = dailyOrders.slice(-12).map((d) => d.value)
 const subtitles: Record<string, string> = {
   Dashboard: 'Ringkasan pesanan dari semua channel penjualan',
   Pesanan: 'Kelola dan proses pesanan dari semua channel di satu tempat',
+  Penerimaan: 'Barang masuk dari importir — DO, QC Engine, dan registrasi IMEI',
   Produk: 'Katalog produk dan status listing di setiap channel',
   Inventori: 'Pantau stok di semua gudang, alokasi, dan peringatan stok menipis',
   Laporan: 'Analisis penjualan, produk terlaris, dan performa setiap channel',
@@ -59,6 +61,8 @@ const subtitles: Record<string, string> = {
       </template>
 
       <PesananPage v-else-if="active === 'Pesanan'" />
+
+      <PenerimaanPage v-else-if="active === 'Penerimaan'" />
 
       <ProdukPage v-else-if="active === 'Produk'" />
 
