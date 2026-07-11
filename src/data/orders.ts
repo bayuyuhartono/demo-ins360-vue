@@ -18,6 +18,8 @@ export interface OrderItem {
   name: string
   qty: number
   price: number
+  /** Serial numbers for camera units — Engine 360 verifies picking/packing by Resi + IMEI. */
+  imei?: string[]
 }
 
 export interface Order {
@@ -29,6 +31,8 @@ export interface Order {
   address: string
   courier: string
   awb?: string
+  /** Purchase Order number — B2B orders (Sales / Konsinyasi / Authorized Dealer) enter Engine 360 via PO. */
+  po?: string
   payment: string
   status: OrderStatus
   date: string
@@ -89,7 +93,9 @@ const seeds: OrderSeed[] = [
     id: 'INV/20260711/005', channel: 'Webstore', store: 'insta.co.id', customer: 'Kartika Sari',
     phone: '+62 811-8899-0011', address: 'Jl. Dago Asri II No. 3, Bandung',
     courier: 'JNE REG', payment: 'QRIS', status: 'Baru', date: '11 Jul 2026, 08:31',
-    products: [{ name: 'Insta360 X5 — Standard Bundle', qty: 1, price: 7499000 }],
+    products: [
+      { name: 'Insta360 X5 — Standard Bundle', qty: 1, price: 7499000, imei: ['356901224418823'] },
+    ],
   },
   {
     id: 'INV/20260711/006', channel: 'Shopee', store: 'Insta Store SBY', customer: 'Lukman Hakim',
@@ -106,9 +112,9 @@ const seeds: OrderSeed[] = [
   {
     id: 'INV/20260711/008', channel: 'Sales', store: 'Tim Sales B2B', customer: 'PT Media Kreasi Nusantara',
     phone: '+62 21-5290-1188', address: 'Menara Sentraya Lt. 12, Jl. Iskandarsyah Raya, Jakarta Selatan',
-    courier: 'Ekspedisi Cargo', payment: 'Term 30 Hari', status: 'Baru', date: '11 Jul 2026, 06:40',
+    courier: 'Ekspedisi Cargo', po: 'PO/2026/07/0421', payment: 'Term 30 Hari', status: 'Baru', date: '11 Jul 2026, 06:40',
     products: [
-      { name: 'Insta360 X5 — Standard Bundle', qty: 2, price: 7499000 },
+      { name: 'Insta360 X5 — Standard Bundle', qty: 2, price: 7499000, imei: ['356901224419107', '356901224419111'] },
       { name: 'Selfie Stick 114cm', qty: 5, price: 249000 },
     ],
   },
@@ -125,9 +131,9 @@ const seeds: OrderSeed[] = [
   {
     id: 'INV/20260710/099', channel: 'Konsinyasi', store: 'Mitra Konsinyasi', customer: 'Toko Kamera Sejahtera',
     phone: '+62 22-4203-7766', address: 'Jl. ABC No. 58, Bandung',
-    courier: 'Kurir Internal', payment: 'Konsinyasi', status: 'Siap Kirim', date: '10 Jul 2026, 22:47',
+    courier: 'Kurir Internal', po: 'PO/2026/07/0398', payment: 'Konsinyasi', status: 'Siap Kirim', date: '10 Jul 2026, 22:47',
     products: [
-      { name: 'Insta360 GO 3S', qty: 1, price: 5299000 },
+      { name: 'Insta360 GO 3S', qty: 1, price: 5299000, imei: ['352114559012388'] },
       { name: 'Tempered Film GO 3S', qty: 6, price: 89000 },
       { name: 'Carrying Case Mini', qty: 3, price: 189000 },
     ],
@@ -176,9 +182,12 @@ const seeds: OrderSeed[] = [
   {
     id: 'INV/20260710/093', channel: 'Authorized Dealer', store: 'Dealer Resmi', customer: 'CV Optima Gadget',
     phone: '+62 31-8420-5511', address: 'Ruko Mangga Dua Blok C-7, Surabaya',
-    courier: 'Ekspedisi Cargo', awb: 'CARGO-88123', payment: 'Transfer Bank', status: 'Dikirim', date: '10 Jul 2026, 15:52',
+    courier: 'Ekspedisi Cargo', awb: 'CARGO-88123', po: 'PO/2026/07/0402', payment: 'Transfer Bank', status: 'Dikirim', date: '10 Jul 2026, 15:52',
     products: [
-      { name: 'Insta360 X5 — Standard Bundle', qty: 3, price: 7499000 },
+      {
+        name: 'Insta360 X5 — Standard Bundle', qty: 3, price: 7499000,
+        imei: ['356901224417502', '356901224417516', '356901224417530'],
+      },
       { name: 'Battery X5', qty: 6, price: 449000 },
     ],
   },
@@ -195,7 +204,7 @@ const seeds: OrderSeed[] = [
     id: 'INV/20260710/090', channel: 'Webstore', store: 'insta.co.id', customer: 'Putri Ayu',
     phone: '+62 822-1100-2233', address: 'Jl. Ahmad Yani No. 5, Balikpapan',
     courier: 'JNE YES', awb: 'JNE0298811223', payment: 'Kartu Kredit', status: 'Dikirim', date: '10 Jul 2026, 12:33',
-    products: [{ name: 'Insta360 GO 3S', qty: 1, price: 5299000 }],
+    products: [{ name: 'Insta360 GO 3S', qty: 1, price: 5299000, imei: ['352114559011940'] }],
   },
   {
     id: 'INV/20260710/089', channel: 'Shopee', store: 'Insta Store SBY', customer: 'Galih Nugroho',

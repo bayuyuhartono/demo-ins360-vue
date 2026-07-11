@@ -108,8 +108,8 @@ function showToast(message: string) {
             <tr>
               <th>Produk</th>
               <template v-if="allWarehouses">
-                <th class="num">Gudang JKT</th>
-                <th class="num">Gudang SBY</th>
+                <th class="num">Gd. Shenlong</th>
+                <th class="num">Gd. Surabaya</th>
                 <th class="num">Total</th>
               </template>
               <th v-else class="num">Stok</th>

@@ -66,6 +66,7 @@ const action = computed(() => {
                   <p class="strong">{{ order.channel }}</p>
                   <p class="muted">{{ order.store }}</p>
                 </div>
+                <span v-if="order.po" class="po">{{ order.po }}</span>
               </div>
             </section>
 
@@ -95,6 +96,7 @@ const action = computed(() => {
                 <div>
                   <p class="strong">{{ p.name }}</p>
                   <p class="muted">{{ p.qty }} × {{ formatRupiah(p.price) }}</p>
+                  <p v-for="imei in p.imei" :key="imei" class="imei">IMEI {{ imei }}</p>
                 </div>
                 <p class="line-total">{{ formatRupiah(p.qty * p.price) }}</p>
               </div>
@@ -252,6 +254,28 @@ h4 {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.channel > div {
+  flex: 1;
+}
+
+.po {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--soft-2);
+  border: 1px solid var(--soft);
+  border-radius: 6px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.imei {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .chip {

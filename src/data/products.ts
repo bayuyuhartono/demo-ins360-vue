@@ -22,7 +22,7 @@ export interface Product {
   warehouses: { jkt: WarehouseStock; sby: WarehouseStock }
 }
 
-export const warehouseNames = { jkt: 'Gudang Jakarta', sby: 'Gudang Surabaya' } as const
+export const warehouseNames = { jkt: 'Gudang Shenlong', sby: 'Gudang Surabaya' } as const
 export type WarehouseKey = keyof typeof warehouseNames
 
 const ALL: Channel[] = ['Shopee', 'Tokopedia', 'TikTok Shop', 'Webstore']

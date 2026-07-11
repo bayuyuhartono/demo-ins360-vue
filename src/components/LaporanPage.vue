@@ -9,6 +9,8 @@ import {
   itemsSold,
   channelPerformance,
   topProducts,
+  fulfillmentToday,
+  imeiScans,
 } from '../data/laporan'
 import StatCard from './StatCard.vue'
 import RevenueChart from './RevenueChart.vue'
@@ -16,6 +18,11 @@ import RevenueChart from './RevenueChart.vue'
 const revenueTrend = dailyRevenue.slice(-12).map((d) => d.value)
 
 const maxProductRevenue = Math.max(...topProducts.map((p) => p.revenue))
+
+const fulfillmentIntake = fulfillmentToday[0].value
+const matchRate = ((imeiScans.matched / imeiScans.scanned) * 100).toLocaleString('id-ID', {
+  maximumFractionDigits: 1,
+})
 
 const sortedChannels = computed(() =>
   [...channelPerformance].sort((a, b) => b.revenue - a.revenue),
@@ -79,6 +86,53 @@ function showToast(message: string) {
     </section>
 
     <RevenueChart />
+
+    <section class="grid ops">
+      <div class="card panel">
+        <div class="head">
+          <h3>Operasional Gudang — Engine 360</h3>
+          <p class="sub">Fulfillment hari ini, 11 Jul 2026 · Gudang Shenlong</p>
+        </div>
+        <div v-for="(f, i) in fulfillmentToday" :key="f.stage" class="funnel-row">
+          <p class="stage">{{ f.stage }}</p>
+          <div class="track">
+            <div class="bar" :style="{ width: (f.value / fulfillmentIntake) * 100 + '%' }"></div>
+          </div>
+          <p class="f-val">{{ f.value }}</p>
+          <p class="f-pct">
+            {{ i === 0 ? '100' : ((f.value / fulfillmentIntake) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) }}%
+          </p>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="head">
+          <h3>Verifikasi Resi + IMEI</h3>
+          <p class="sub">Scan Team Packing di Engine 360, hari ini</p>
+        </div>
+        <div class="scan-grid">
+          <div>
+            <p class="scan-label">Total scan IMEI</p>
+            <p class="scan-value">{{ imeiScans.scanned }}</p>
+          </div>
+          <div>
+            <p class="scan-label">Cocok</p>
+            <p class="scan-value ok">{{ imeiScans.matched }}</p>
+          </div>
+          <div>
+            <p class="scan-label">Selisih</p>
+            <p class="scan-value bad">{{ imeiScans.mismatched }}</p>
+          </div>
+        </div>
+        <div class="meter" role="img" :aria-label="`Tingkat kecocokan ${matchRate}%`">
+          <div class="meter-fill" :style="{ width: matchRate + '%' }"></div>
+        </div>
+        <p class="meter-note">
+          Tingkat kecocokan <strong>{{ matchRate }}%</strong> — {{ imeiScans.mismatched }} unit selisih
+          menunggu pengecekan ulang sebelum diserahkan ke kurir.
+        </p>
+      </div>
+    </section>
 
     <section class="grid">
       <div class="card panel">
@@ -251,6 +305,108 @@ h3 {
   margin: 2px 0 0;
   font-size: 12px;
   color: var(--ink-3);
+}
+
+/* Engine 360 ops */
+.grid.ops {
+  grid-template-columns: 1.4fr 1fr;
+}
+
+@media (max-width: 1180px) {
+  .grid.ops {
+    grid-template-columns: 1fr;
+  }
+}
+
+.funnel-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 40px 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.stage {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.f-val {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.f-pct {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-row .track {
+  height: 14px;
+}
+
+.scan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.scan-label {
+  margin: 0 0 2px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.scan-value {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.scan-value.ok {
+  color: var(--status-good);
+}
+
+.scan-value.bad {
+  color: var(--status-bad);
+}
+
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--status-good-bg);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--status-good);
+  border-radius: 999px;
+}
+
+.meter-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.meter-note strong {
+  color: var(--ink);
 }
 
 /* Top products */

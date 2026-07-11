@@ -48,6 +48,25 @@ export interface TopProduct {
   revenue: number
 }
 
+/**
+ * Engine 360 fulfillment funnel for today (11 Jul 2026) — pesanan masuk
+ * matches the dashboard's "Pesanan hari ini".
+ */
+export const fulfillmentToday: { stage: string; value: number }[] = [
+  { stage: 'Pesanan masuk', value: 248 },
+  { stage: 'Resi dicetak', value: 236 },
+  { stage: 'Barang diambil (picking)', value: 231 },
+  { stage: 'Dikemas & scan IMEI', value: 227 },
+  { stage: 'Diserahkan ke kurir', value: 219 },
+]
+
+/** Team Packing verification by Resi + IMEI in Engine 360, today. */
+export const imeiScans = {
+  scanned: 454,
+  matched: 452,
+  mismatched: 2,
+}
+
 export const topProducts: TopProduct[] = [
   { name: 'Insta360 X5 — Standard Bundle', sku: 'CAM-X5-STD', sold: 38, revenue: 284962000 },
   { name: 'Insta360 GO 3S', sku: 'CAM-GO3S', sold: 21, revenue: 111279000 },

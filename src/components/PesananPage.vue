@@ -183,6 +183,7 @@ function onDrawerAction(message: string) {
               <td>
                 <p class="id">{{ o.id }}</p>
                 <p class="sub-line">{{ o.date }}</p>
+                <p v-if="o.po" class="sub-line">{{ o.po }}</p>
               </td>
               <td>
                 <span class="channel">
