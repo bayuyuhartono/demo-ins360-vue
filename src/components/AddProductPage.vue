@@ -77,8 +77,8 @@ function submit() {
 
     <div class="card section">
       <h4>{{ t('ap.basicInfo') }}</h4>
-      <div class="grid-2">
-        <div class="field">
+      <div class="grid-4">
+        <div class="field wide">
           <label>{{ t('ap.name') }}</label>
           <input v-model="name" :placeholder="t('ap.namePlaceholder')" />
         </div>
@@ -103,7 +103,7 @@ function submit() {
 
     <div class="card section">
       <h4>{{ t('ap.pricing') }}</h4>
-      <div class="grid-2">
+      <div class="grid-4">
         <div class="field">
           <label>{{ t('ap.price') }}</label>
           <input v-model.number="price" type="number" min="0" step="1000" placeholder="0" />
@@ -112,16 +112,12 @@ function submit() {
           <label>{{ t('ap.minStock') }}</label>
           <input v-model.number="minStock" type="number" min="0" placeholder="0" />
         </div>
-      </div>
-
-      <label class="sub-label">{{ t('ap.initialStock') }}</label>
-      <div class="grid-2">
         <div class="field">
-          <label>{{ t('wh.jkt') }}</label>
+          <label>{{ t('wh.jkt') }} — {{ t('ap.initialStock') }}</label>
           <input v-model.number="jktStock" type="number" min="0" placeholder="0" />
         </div>
         <div class="field">
-          <label>{{ t('wh.sby') }}</label>
+          <label>{{ t('wh.sby') }} — {{ t('ap.initialStock') }}</label>
           <input v-model.number="sbyStock" type="number" min="0" placeholder="0" />
         </div>
       </div>
@@ -168,7 +164,6 @@ function submit() {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 720px;
 }
 
 .head {
@@ -226,18 +221,25 @@ h4 {
   margin-top: 18px;
 }
 
-.grid-2 {
+.grid-4 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 14px;
 }
 
-.sub-label {
-  display: block;
-  margin: 16px 0 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-2);
+@media (max-width: 900px) {
+  .grid-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .field.wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
 }
 
 .field {
@@ -254,6 +256,8 @@ h4 {
 
 .field input,
 .field select {
+  width: 100%;
+  box-sizing: border-box;
   font-family: var(--font);
   font-size: 12.5px;
   color: var(--ink);
