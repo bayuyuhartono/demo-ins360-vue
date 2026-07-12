@@ -11,6 +11,7 @@ import {
   type StockState,
 } from '../data/products'
 import ProductDrawer from './ProductDrawer.vue'
+import AddProductPage from './AddProductPage.vue'
 import { t } from '../i18n'
 
 const statuses: Array<'Semua' | ProductStatus> = ['Semua', 'Aktif', 'Nonaktif', 'Draf']
@@ -40,6 +41,7 @@ const activeStatus = ref<'Semua' | ProductStatus>('Semua')
 const category = ref<'Semua Kategori' | ProductCategory>('Semua Kategori')
 const query = ref('')
 const detail = ref<Product | null>(null)
+const adding = ref(false)
 const toast = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -67,10 +69,19 @@ function onDrawerAction(message: string) {
   detail.value = null
   showToast(message)
 }
+
+function onProductCreated(product: Product) {
+  adding.value = false
+  showToast(t('ap.toastCreated', { name: product.name }))
+  detail.value = product
+}
 </script>
 
 <template>
   <div class="page">
+    <AddProductPage v-if="adding" @back="adding = false" @created="onProductCreated" />
+
+    <template v-else>
     <div class="card toolbar">
       <input v-model="query" type="search" :placeholder="t('products.search')" />
       <select v-model="category" aria-label="Filter kategori">
@@ -80,7 +91,7 @@ function onDrawerAction(message: string) {
       </select>
       <div class="spacer"></div>
       <button class="ghost" @click="showToast(t('products.toastExport'))">{{ t('common.export') }}</button>
-      <button class="cta" @click="showToast(t('products.toastAdd'))">{{ t('products.add') }}</button>
+      <button class="cta" @click="adding = true">{{ t('products.add') }}</button>
     </div>
 
     <div class="card table-card">
@@ -150,6 +161,8 @@ function onDrawerAction(message: string) {
         </table>
       </div>
     </div>
+
+    </template>
 
     <ProductDrawer :product="detail" @close="detail = null" @action="onDrawerAction" />
 

@@ -44,9 +44,11 @@ in App.vue (the menu item usually already exists in AppSidebar's `menu` array).
   orders (with per-line products, IMEI arrays on camera units, PO numbers on B2B orders),
   `dailyOrders` (30-day trend), `channelTotals`, `needsAction`, and the `formatRupiah` /
   `formatCompactRupiah` helpers.
-- `products.ts` — 15-product catalog with per-warehouse stock (`jkt` = Gudang Shenlong,
-  `sby` = Gudang Surabaya), plus derived helpers (`totalStock`, `available`, `stockState`,
-  `inventoryValue`).
+- `products.ts` — product catalog (`reactive` array) with per-warehouse stock (`jkt` =
+  Gudang Shenlong, `sby` = Gudang Surabaya, optional `rej` = Gudang Reject), plus derived
+  helpers (`totalStock`, `available`, `stockState`, `inventoryValue` — a `computed`).
+  `createProduct()` (used by the Add Product screen) unshifts a new product and returns
+  it; `skuExists()` gates the form's submit button.
 - `laporan.ts` — report data **derived from** `orders.ts` (daily revenue from daily orders,
   channel revenue scaled to sum exactly to `totalRevenue`), plus the Engine 360 fulfillment
   funnel and IMEI scan stats.

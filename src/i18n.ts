@@ -163,7 +163,6 @@ const en = {
   'products.add': '+ Add Product',
   'products.notListed': 'Not listed',
   'products.toastExport': 'Product catalog exported',
-  'products.toastAdd': 'Add product form (demo)',
 
   // Product drawer
   'pd.price': 'Selling Price',
@@ -474,6 +473,30 @@ const en = {
   'nc.defectPlaceholder': 'Describe the problem…',
   'nc.create': 'Create Claim',
   'nc.toastCreated': 'Claim {id} created',
+
+  // Add Product screen
+  'ap.title': 'Add Product',
+  'ap.sub': 'Create a new product listing for Engine 360',
+  'ap.back': '← Back',
+  'ap.basicInfo': 'Basic Information',
+  'ap.name': 'Product Name',
+  'ap.namePlaceholder': 'e.g. Insta360 X6 — Creator Bundle',
+  'ap.sku': 'SKU',
+  'ap.skuPlaceholder': 'e.g. CAM-X6-CRT',
+  'ap.skuTaken': 'This SKU is already in use',
+  'ap.thumb': 'Thumbnail Code',
+  'ap.thumbPlaceholder': 'e.g. X6',
+  'ap.category': 'Category',
+  'ap.chooseCategory': 'Choose a category…',
+  'ap.pricing': 'Pricing & Stock',
+  'ap.price': 'Selling Price (Rp)',
+  'ap.minStock': 'Minimum Stock Threshold',
+  'ap.initialStock': 'Initial Stock',
+  'ap.status': 'Status',
+  'ap.channels': 'List on Channels',
+  'ap.create': 'Create Product',
+  'ap.needRequired': 'Fill in name, SKU, thumbnail code, category, and price to continue',
+  'ap.toastCreated': '{name} added to the catalog',
 }
 
 const id: Record<keyof typeof en, string> = {
@@ -613,7 +636,6 @@ const id: Record<keyof typeof en, string> = {
   'products.add': '+ Tambah Produk',
   'products.notListed': 'Belum listing',
   'products.toastExport': 'Katalog produk diekspor',
-  'products.toastAdd': 'Form tambah produk (demo)',
 
   'pd.price': 'Harga Jual',
   'pd.status': 'Status',
@@ -916,6 +938,30 @@ const id: Record<keyof typeof en, string> = {
   'nc.defectPlaceholder': 'Jelaskan masalah unit…',
   'nc.create': 'Buat Klaim',
   'nc.toastCreated': 'Klaim {id} dibuat',
+
+  // Add Product screen
+  'ap.title': 'Tambah Produk',
+  'ap.sub': 'Buat listing produk baru untuk Engine 360',
+  'ap.back': '← Kembali',
+  'ap.basicInfo': 'Informasi Dasar',
+  'ap.name': 'Nama Produk',
+  'ap.namePlaceholder': 'mis. Insta360 X6 — Creator Bundle',
+  'ap.sku': 'SKU',
+  'ap.skuPlaceholder': 'mis. CAM-X6-CRT',
+  'ap.skuTaken': 'SKU ini sudah digunakan',
+  'ap.thumb': 'Kode Thumbnail',
+  'ap.thumbPlaceholder': 'mis. X6',
+  'ap.category': 'Kategori',
+  'ap.chooseCategory': 'Pilih kategori…',
+  'ap.pricing': 'Harga & Stok',
+  'ap.price': 'Harga Jual (Rp)',
+  'ap.minStock': 'Ambang Batas Stok Minimum',
+  'ap.initialStock': 'Stok Awal',
+  'ap.status': 'Status',
+  'ap.channels': 'Listing di Channel',
+  'ap.create': 'Buat Produk',
+  'ap.needRequired': 'Isi nama, SKU, kode thumbnail, kategori, dan harga untuk melanjutkan',
+  'ap.toastCreated': '{name} ditambahkan ke katalog',
 }
 
 const dictionaries: Record<AppLocale, Record<string, string>> = { en, id }

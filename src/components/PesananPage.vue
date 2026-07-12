@@ -130,8 +130,8 @@ function onDrawerAction(message: string) {
         <option>{{ t('common.allTime') }}</option>
       </select>
       <div class="spacer"></div>
-      <button class="ghost">{{ t('common.export') }}</button>
-      <button class="cta">{{ t('orders.manual') }}</button>
+      <!-- <button class="ghost">{{ t('common.export') }}</button> -->
+      <!-- <button class="cta">{{ t('orders.manual') }}</button> -->
     </div>
 
     <div class="card table-card">

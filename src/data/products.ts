@@ -1,3 +1,4 @@
+import { computed, reactive } from 'vue'
 import type { Channel } from './orders'
 
 export type ProductStatus = 'Aktif' | 'Nonaktif' | 'Draf'
@@ -33,7 +34,7 @@ export type WarehouseKey = keyof typeof warehouseNames
 const ALL: Channel[] = ['Shopee', 'Tokopedia', 'TikTok Shop', 'Webstore']
 const B2B: Channel[] = ['Sales', 'Konsinyasi', 'Authorized Dealer']
 
-export const products: Product[] = [
+export const products: Product[] = reactive([
   {
     sku: 'CAM-X5-STD', name: 'Insta360 X5 — Standard Bundle', thumb: 'X5', category: 'Kamera',
     price: 7499000, status: 'Aktif', minStock: 5, channels: [...ALL, ...B2B],
@@ -116,7 +117,7 @@ export const products: Product[] = [
     price: 279000, status: 'Nonaktif', minStock: 10, channels: ['Tokopedia'],
     warehouses: { jkt: { stock: 3, allocated: 1 }, sby: { stock: 0, allocated: 0 } },
   },
-]
+])
 
 export type StockState = 'Aman' | 'Menipis' | 'Habis'
 
@@ -145,4 +146,42 @@ export function stockState(p: Product): StockState {
 }
 
 /** Total inventory value (price × stock on hand, all warehouses). */
-export const inventoryValue = products.reduce((sum, p) => sum + p.price * totalStock(p), 0)
+export const inventoryValue = computed(() =>
+  products.reduce((sum, p) => sum + p.price * totalStock(p), 0),
+)
+
+export function skuExists(sku: string): boolean {
+  const q = sku.trim().toLowerCase()
+  return products.some((p) => p.sku.toLowerCase() === q)
+}
+
+/** Creates a new product from the Add Product screen and inserts it at the top of the catalog. */
+export function createProduct(input: {
+  name: string
+  sku: string
+  thumb: string
+  category: ProductCategory
+  price: number
+  minStock: number
+  status: ProductStatus
+  channels: Channel[]
+  jktStock: number
+  sbyStock: number
+}): Product {
+  const product: Product = {
+    sku: input.sku.trim(),
+    name: input.name.trim(),
+    thumb: input.thumb.trim().toUpperCase().slice(0, 3),
+    category: input.category,
+    price: input.price,
+    status: input.status,
+    minStock: input.minStock,
+    channels: [...input.channels],
+    warehouses: {
+      jkt: { stock: input.jktStock, allocated: 0 },
+      sby: { stock: input.sbyStock, allocated: 0 },
+    },
+  }
+  products.unshift(product)
+  return product
+}
