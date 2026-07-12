@@ -3,6 +3,7 @@ import logo from '../../assets/instalogo.svg'
 import { needsAction } from '../data/orders'
 import { pendingQC } from '../data/penerimaan'
 import { claimsInProcess } from '../data/claims'
+import { packingQueue } from '../data/packing'
 import { t } from '../i18n'
 
 defineProps<{ active: string }>()
@@ -14,6 +15,7 @@ const menu = [
     items: [
       { key: 'dashboard', icon: 'M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z' },
       { key: 'orders', icon: 'M7 4h10l3 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9l3-5Zm.6 2L6 8.5h12L16.4 6H7.6ZM9 12a3 3 0 0 0 6 0h-2a1 1 0 0 1-2 0H9Z' },
+      { key: 'packing', icon: 'M4 4h16v6H4V4Zm1 8h14v8H5v-8Zm3 2v2h8v-2H8Z' },
       { key: 'receiving', icon: 'M13 3v8.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4L11 11.6V3h2ZM4 15h2v4h12v-4h2v6H4v-6Z' },
       { key: 'products', icon: 'M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.2 6.5 3.2L12 10.7 5.5 7.4 12 4.2ZM5 9.1l6 3v6.9l-6-3V9.1Zm8 9.9v-6.9l6-3V16l-6 3Z' },
       { key: 'inventory', icon: 'M4 4h16v4H4V4Zm0 6h16v4H4v-4Zm0 6h16v4H4v-4Z' },
@@ -63,6 +65,7 @@ const menu = [
           </svg>
           <span>{{ t('nav.' + item.key) }}</span>
           <span v-if="item.key === 'orders'" class="badge">{{ needsAction }}</span>
+          <span v-if="item.key === 'packing'" class="badge">{{ packingQueue.length }}</span>
           <span v-if="item.key === 'receiving'" class="badge">{{ pendingQC }}</span>
           <span v-if="item.key === 'service'" class="badge">{{ claimsInProcess }}</span>
         </button>

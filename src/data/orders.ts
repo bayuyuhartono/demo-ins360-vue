@@ -1,3 +1,4 @@
+import { computed, reactive } from 'vue'
 import { fmtN, locale } from '../i18n'
 
 export type OrderStatus =
@@ -24,6 +25,17 @@ export interface OrderItem {
   imei?: string[]
 }
 
+export type PackingSkipReason = 'Kamera Rusak' | 'Barang Nilai Rendah' | 'Lainnya'
+
+/** Proof-of-packing evidence attached by the Packing team before an order ships. */
+export interface PackingRecord {
+  recordedAt: string
+  durationSec: number
+  verified: boolean
+  skipped: boolean
+  skipReason?: PackingSkipReason
+}
+
 export interface Order {
   id: string
   channel: Channel
@@ -41,6 +53,7 @@ export interface Order {
   products: OrderItem[]
   items: number
   total: number
+  packing?: PackingRecord
 }
 
 export const channelInitials: Record<Channel, string> = {
@@ -134,6 +147,7 @@ const seeds: OrderSeed[] = [
     id: 'INV/20260710/099', channel: 'Konsinyasi', store: 'Mitra Konsinyasi', customer: 'Toko Kamera Sejahtera',
     phone: '+62 22-4203-7766', address: 'Jl. ABC No. 58, Bandung',
     courier: 'Kurir Internal', po: 'PO/2026/07/0398', payment: 'Konsinyasi', status: 'Siap Kirim', date: '10 Jul 2026, 22:47',
+    packing: { recordedAt: '11 Jul 2026, 07:40', durationSec: 61, verified: true, skipped: false },
     products: [
       { name: 'Insta360 GO 3S', qty: 1, price: 5299000, imei: ['352114559012388'] },
       { name: 'Tempered Film GO 3S', qty: 6, price: 89000 },
@@ -144,6 +158,7 @@ const seeds: OrderSeed[] = [
     id: 'INV/20260710/098', channel: 'TikTok Shop', store: 'Insta Official', customer: 'Nanda Pratama',
     phone: '+62 838-4455-6677', address: 'Jl. Pahlawan No. 7, Semarang',
     courier: 'J&T Express', payment: 'COD', status: 'Siap Kirim', date: '10 Jul 2026, 22:05',
+    packing: { recordedAt: '11 Jul 2026, 07:15', durationSec: 0, verified: true, skipped: true, skipReason: 'Barang Nilai Rendah' },
     products: [
       { name: 'Bike Handlebar Mount', qty: 1, price: 259000 },
       { name: 'Chest Strap Mount', qty: 1, price: 219000 },
@@ -180,6 +195,7 @@ const seeds: OrderSeed[] = [
     phone: '+62 857-6677-8899', address: 'Jl. Fatmawati No. 50, Jakarta Selatan',
     courier: 'SiCepat REG', awb: 'SC000812736451', payment: 'GoPay', status: 'Dikirim', date: '10 Jul 2026, 16:45',
     products: [{ name: 'Tempered Film GO 3S', qty: 1, price: 89000 }],
+    packing: { recordedAt: '10 Jul 2026, 16:50', durationSec: 47, verified: true, skipped: false },
   },
   {
     id: 'INV/20260710/093', channel: 'Authorized Dealer', store: 'Dealer Resmi', customer: 'CV Optima Gadget',
@@ -192,6 +208,7 @@ const seeds: OrderSeed[] = [
       },
       { name: 'Battery X5', qty: 6, price: 449000 },
     ],
+    packing: { recordedAt: '10 Jul 2026, 16:05', durationSec: 132, verified: true, skipped: false },
   },
   {
     id: 'INV/20260710/091', channel: 'Tokopedia', store: 'Insta Store JKT', customer: 'Fitri Handayani',
@@ -207,6 +224,7 @@ const seeds: OrderSeed[] = [
     phone: '+62 822-1100-2233', address: 'Jl. Ahmad Yani No. 5, Balikpapan',
     courier: 'JNE YES', awb: 'JNE0298811223', payment: 'Kartu Kredit', status: 'Dikirim', date: '10 Jul 2026, 12:33',
     products: [{ name: 'Insta360 GO 3S', qty: 1, price: 5299000, imei: ['352114559011940'] }],
+    packing: { recordedAt: '10 Jul 2026, 12:40', durationSec: 0, verified: true, skipped: true, skipReason: 'Kamera Rusak' },
   },
   {
     id: 'INV/20260710/089', channel: 'Shopee', store: 'Insta Store SBY', customer: 'Galih Nugroho',
@@ -280,16 +298,18 @@ const seeds: OrderSeed[] = [
   },
 ]
 
-export const orders: Order[] = seeds.map((s) => ({
-  ...s,
-  items: s.products.reduce((sum, p) => sum + p.qty, 0),
-  total: s.products.reduce((sum, p) => sum + p.qty * p.price, 0),
-}))
+export const orders: Order[] = reactive(
+  seeds.map((s) => ({
+    ...s,
+    items: s.products.reduce((sum, p) => sum + p.qty, 0),
+    total: s.products.reduce((sum, p) => sum + p.qty * p.price, 0),
+  })),
+)
 
 /** Orders waiting for action (Baru + Siap Kirim) — drives the sidebar badge. */
-export const needsAction = orders.filter(
-  (o) => o.status === 'Baru' || o.status === 'Siap Kirim',
-).length
+export const needsAction = computed(
+  () => orders.filter((o) => o.status === 'Baru' || o.status === 'Siap Kirim').length,
+)
 
 /** Orders per day, most recent last (today = 11 Jul 2026). */
 export const dailyOrders: { label: string; value: number }[] = [

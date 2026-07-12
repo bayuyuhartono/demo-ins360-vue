@@ -41,9 +41,18 @@ in App.vue (the menu item usually already exists in AppSidebar's `menu` array).
 **Data layer (`src/data/`)** — the single source of truth; components never hardcode numbers:
 
 - `orders.ts` — `Channel` union (7 channels) + `channelInitials`/`channelTypes` maps, ~27 dummy
-  orders (with per-line products, IMEI arrays on camera units, PO numbers on B2B orders),
-  `dailyOrders` (30-day trend), `channelTotals`, `needsAction`, and the `formatRupiah` /
+  orders (`reactive` array) with per-line products, IMEI arrays on camera units, PO numbers on
+  B2B orders, and an optional `packing` record (see `packing.ts`). `dailyOrders` (30-day
+  trend), `channelTotals`, `needsAction` (a `computed`), and the `formatRupiah` /
   `formatCompactRupiah` helpers.
+- `packing.ts` — Packing team worklist derived from `orders.ts`: `packingQueue` (Siap Kirim
+  orders), `packedCount`/`skippedCount`/`avgPackingSeconds` (all `computed`, driven by each
+  order's optional `packing` field). `PackingStation` walks one order through verify → record
+  (simulated timer + a 3-beat checklist) or skip-with-reason → `markShipped` (sets
+  `order.status = 'Dikirim'`). This is a **soft gate**: skipping requires picking a reason but
+  never blocks shipping. Because `orders` is reactive, a completed packing immediately updates
+  the Pesanan table, the Orders/Packing sidebar badges, and adds a "Rekaman Packing" section to
+  that order's `OrderDrawer` — verify this cross-screen sync after touching any of the three.
 - `products.ts` — product catalog (`reactive` array) with per-warehouse stock (`jkt` =
   Gudang Shenlong, `sby` = Gudang Surabaya, optional `rej` = Gudang Reject), plus derived
   helpers (`totalStock`, `available`, `stockState`, `inventoryValue` — a `computed`).
@@ -78,12 +87,17 @@ kontribusi percentages sum to 100%. When changing any number, keep these invaria
 
 **Component patterns (`src/components/`):** each menu screen is a `*Page.vue` composed of the
 same building blocks — a `.card .toolbar` filter row, status tabs with count badges, a table
-with row-click opening a `Teleport`-ed slide-in drawer (`OrderDrawer`, `ProductDrawer`), and a
-fixed bottom toast for demo actions (actions don't mutate data; they show a toast). Status
-pills, channel chips, and the toast are duplicated per component by convention rather than
-extracted. Charts (`OrdersChart`, `RevenueChart`, sparklines in `StatCard`) are hand-built
-inline SVG — single blue series, area wash at 10% opacity, clean y-axis steps, hover
-crosshair + tooltip.
+with row-click opening a `Teleport`-ed slide-in drawer, and a fixed bottom toast. Purely
+cosmetic actions (e.g. "Ekspor") just show a toast; anything that models a real workflow
+(QC scanning, warranty claims, packing) mutates the underlying `reactive` data directly —
+check the relevant `src/data/*.ts` file before assuming a button is a no-op. The heavier
+workflows follow a list → drawer → full-page "station" pattern: `PenerimaanPage` →
+`DODrawer` → `QCScanStation`; `ServiceCenterPage` → `ClaimDrawer` → `ServiceProcessStation`;
+`PackingPage` → `PackingStation` (no intermediate drawer — the station doubles as the detail
+view since packing is single-purpose). Status pills, channel chips, and the toast are
+duplicated per component by convention rather than extracted. Charts (`OrdersChart`,
+`RevenueChart`, sparklines in `StatCard`) are hand-built inline SVG — single blue series,
+area wash at 10% opacity, clean y-axis steps, hover crosshair + tooltip.
 
 ## Design system
 

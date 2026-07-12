@@ -6,6 +6,7 @@ import OrdersChart from './components/OrdersChart.vue'
 import ChannelBars from './components/ChannelBars.vue'
 import OrdersTable from './components/OrdersTable.vue'
 import PesananPage from './components/PesananPage.vue'
+import PackingPage from './components/PackingPage.vue'
 import PenerimaanPage from './components/PenerimaanPage.vue'
 import ProdukPage from './components/ProdukPage.vue'
 import InventoriPage from './components/InventoriPage.vue'
@@ -17,7 +18,7 @@ import { t, locale, fmtN } from './i18n'
 const active = ref('dashboard')
 const trend = dailyOrders.slice(-12).map((d) => d.value)
 
-const builtPages = new Set(['dashboard', 'orders', 'receiving', 'products', 'inventory', 'reports', 'service'])
+const builtPages = new Set(['dashboard', 'orders', 'packing', 'receiving', 'products', 'inventory', 'reports', 'service'])
 </script>
 
 <template>
@@ -60,6 +61,8 @@ const builtPages = new Set(['dashboard', 'orders', 'receiving', 'products', 'inv
       </template>
 
       <PesananPage v-else-if="active === 'orders'" />
+
+      <PackingPage v-else-if="active === 'packing'" />
 
       <PenerimaanPage v-else-if="active === 'receiving'" />
 

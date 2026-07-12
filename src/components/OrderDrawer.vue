@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { channelInitials, formatRupiah, type Order, type OrderStatus } from '../data/orders'
+import { formatDuration } from '../data/packing'
 import { t } from '../i18n'
 
 const props = defineProps<{ order: Order | null }>()
@@ -98,6 +99,23 @@ const action = computed(() => {
               <div class="total-row">
                 <p>{{ t('od.total') }}</p>
                 <p class="grand">{{ formatRupiah(order.total) }}</p>
+              </div>
+            </section>
+
+            <section v-if="order.packing">
+              <h4>{{ t('od.packingTitle') }}</h4>
+              <div v-if="!order.packing.skipped" class="packing-row" @click="emit('action', t('od.msgPlayback'))">
+                <div class="thumb-rec" aria-hidden="true">▶</div>
+                <div>
+                  <p class="strong">{{ t('pk.recordingSaved') }}</p>
+                  <p class="muted">{{ formatDuration(order.packing.durationSec) }} · {{ order.packing.recordedAt }}</p>
+                </div>
+              </div>
+              <div v-else class="packing-row skipped">
+                <p class="strong">{{ t('pk.recordingSkipped') }}</p>
+                <p class="muted">
+                  {{ t('pkreason.' + order.packing.skipReason) }} · {{ order.packing.recordedAt }}
+                </p>
               </div>
             </section>
 
@@ -271,6 +289,37 @@ h4 {
   font-size: 11px;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
+}
+
+.packing-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--status-good-bg);
+  cursor: pointer;
+}
+
+.packing-row.skipped {
+  background: var(--status-warn-bg);
+  cursor: default;
+}
+
+.packing-row p {
+  margin: 0;
+}
+
+.thumb-rec {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
 }
 
 .chip {
