@@ -10,13 +10,14 @@ import PenerimaanPage from './components/PenerimaanPage.vue'
 import ProdukPage from './components/ProdukPage.vue'
 import InventoriPage from './components/InventoriPage.vue'
 import LaporanPage from './components/LaporanPage.vue'
+import ServiceCenterPage from './components/ServiceCenterPage.vue'
 import { dailyOrders, needsAction, formatCompactRupiah } from './data/orders'
 import { t, locale, fmtN } from './i18n'
 
 const active = ref('dashboard')
 const trend = dailyOrders.slice(-12).map((d) => d.value)
 
-const builtPages = new Set(['dashboard', 'orders', 'receiving', 'products', 'inventory', 'reports'])
+const builtPages = new Set(['dashboard', 'orders', 'receiving', 'products', 'inventory', 'reports', 'service'])
 </script>
 
 <template>
@@ -67,6 +68,8 @@ const builtPages = new Set(['dashboard', 'orders', 'receiving', 'products', 'inv
       <InventoriPage v-else-if="active === 'inventory'" />
 
       <LaporanPage v-else-if="active === 'reports'" />
+
+      <ServiceCenterPage v-else-if="active === 'service'" />
 
       <div v-else class="card placeholder">
         <p class="ph-title">{{ t('nav.' + active) }}</p>

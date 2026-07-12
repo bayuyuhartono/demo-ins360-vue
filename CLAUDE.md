@@ -54,6 +54,19 @@ in App.vue (the menu item usually already exists in AppSidebar's `menu` array).
   Engine (per-line expected/scanned/passed/rejected + IMEI samples), `pendingQC` for the
   sidebar badge. Per-product QC rejects match the `rej` (Gudang Reject) stock in
   `products.ts` — 13 units total; keep them in sync.
+- `claims.ts` — Service Center warranty claims. Builds an IMEI→sale registry from
+  `orders.ts` product-line IMEIs (plus a few earlier sales); `checkWarranty(imei)` returns
+  warranty info or null (grey market). Claims are reactive; `ClaimDrawer` is a read-only
+  summary with a single "Process Claim" entry point into `ServiceProcessStation`, which
+  drives the real operational flow through the 7 `ClaimStatus` stages: Klaim Diterima
+  (intake checklist + physical condition) → Unit Diterima (start diagnosis) → Diagnosa
+  (defect code + Tukar Baru/Repair/Ditolak decision) → Diproses (Tukar Baru: allocate
+  replacement IMEI + confirm old unit routed to Gudang Reject; Repair: parts
+  check/order/arrival → repair → 5-point post-repair QC checklist) → Dikirim (handover
+  method + courier/AWB) → Selesai. Ditolak is a side branch with an SOP-driven paid-repair
+  offer (`acceptPaidRepair`/`declinePaidRepair` in the station) that can loop back into
+  Diproses. `partsAvailableFor()` is deterministic per claim id so demo replays are
+  consistent. `DEMO_TODAY` (11 Jul 2026) anchors remaining-days math.
 
 **Cross-screen consistency is deliberate and must be preserved:** `channelTotals` sums to the
 `dailyOrders` total (5.527); the sidebar badge and the "Perlu diproses" stat both compute from

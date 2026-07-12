@@ -2,6 +2,7 @@
 import logo from '../../assets/instalogo.svg'
 import { needsAction } from '../data/orders'
 import { pendingQC } from '../data/penerimaan'
+import { claimsInProcess } from '../data/claims'
 import { t } from '../i18n'
 
 defineProps<{ active: string }>()
@@ -16,6 +17,12 @@ const menu = [
       { key: 'receiving', icon: 'M13 3v8.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4L11 11.6V3h2ZM4 15h2v4h12v-4h2v6H4v-6Z' },
       { key: 'products', icon: 'M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.2 6.5 3.2L12 10.7 5.5 7.4 12 4.2ZM5 9.1l6 3v6.9l-6-3V9.1Zm8 9.9v-6.9l6-3V16l-6 3Z' },
       { key: 'inventory', icon: 'M4 4h16v4H4V4Zm0 6h16v4H4v-4Zm0 6h16v4H4v-4Z' },
+    ],
+  },
+  {
+    section: 'navsec.service',
+    items: [
+      { key: 'service', icon: 'M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6l-3 3-4.3-4.3c-1.2 2.4-.7 5.4 1.3 7.4 1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1 0-1.4Z' },
     ],
   },
   {
@@ -57,6 +64,7 @@ const menu = [
           <span>{{ t('nav.' + item.key) }}</span>
           <span v-if="item.key === 'orders'" class="badge">{{ needsAction }}</span>
           <span v-if="item.key === 'receiving'" class="badge">{{ pendingQC }}</span>
+          <span v-if="item.key === 'service'" class="badge">{{ claimsInProcess }}</span>
         </button>
       </div>
     </nav>
